@@ -26,7 +26,9 @@ jobs:
       - name: Run recon
         run: |
           ONLY="${{ github.event.inputs.only }}"
-          uv run --script experiments/outlet_recon/recon.py --out recon-out ${ONLY:+--only $ONLY}
+          mkdir -p recon-out
+          set -o pipefail
+          uv run --script experiments/outlet_recon/recon.py --out recon-out ${ONLY:+--only $ONLY} 2>&1 | tee recon-out/run.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

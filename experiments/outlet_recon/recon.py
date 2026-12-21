@@ -31,7 +31,9 @@ import asyncio
 import json
 import re
 import statistics
+import sys
 import time
+import traceback
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, date, datetime
@@ -685,13 +687,18 @@ async def recon_outlet(
     today = today or datetime.now(UTC).date()
     f = Fetcher(client, delay)
     res = OutletResult(outlet.slug, outlet.name)
-    res.robots = await f.load_robots(outlet.homepage)
-    links = await discover(outlet, f, res, today)
-    res.links_found = len(links)
-    sd = samples_dir / outlet.slug if samples_dir else None
-    for link in links[:limit]:
-        res.articles.append(await check_article(link, f, sd))
-    summarize(res, today)
+    try:
+        res.robots = await f.load_robots(outlet.homepage)
+        links = await discover(outlet, f, res, today)
+        res.links_found = len(links)
+        sd = samples_dir / outlet.slug if samples_dir else None
+        for link in links[:limit]:
+            res.articles.append(await check_article(link, f, sd))
+        summarize(res, today)
+    except Exception:  # ошибка в одном издании не роняет разведку остальных
+        res.verdict = "ошибка разведки"
+        res.verdict_reason = traceback.format_exc()[-1500:]
+        print(f"[{outlet.slug}] {res.verdict_reason}", file=sys.stderr)
     return res
 
 
@@ -715,7 +722,10 @@ def render_report(results: list[OutletResult], started: str) -> str:
         )
     for r in results:
         out.append(f"\n## {r.name} (`{r.slug}`)\n")
-        out.append(f"- **Вердикт:** {r.verdict} — {r.verdict_reason}")
+        if r.verdict == "ошибка разведки":
+            out.append(f"- **Вердикт:** {r.verdict}\n\n```text\n{r.verdict_reason}\n```")
+        else:
+            out.append(f"- **Вердикт:** {r.verdict} — {r.verdict_reason}")
         for w in r.warnings:
             out.append(f"- ⚠ {w}")
         out.append(
