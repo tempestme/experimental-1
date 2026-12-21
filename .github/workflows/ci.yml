@@ -52,7 +52,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - name: Lint
-        run: uvx ruff check --line-length 100 experiments
+      - name: Lint (с настройками ruff из backend/pyproject.toml)
+        working-directory: backend
+        run: |
+          uv sync --frozen --only-group dev
+          uv run --no-sync ruff check ../experiments
+          uv run --no-sync ruff format --check ../experiments
       - name: Outlet recon offline tests
         run: uv run --script experiments/outlet_recon/test_recon.py
