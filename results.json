@@ -11,6 +11,7 @@
   "homepage_status": 200,
   "homepage_links": 51,
   "homepage_fresh": 32,
+  "homepage_newest": "2026-12-20",
   "discovery": [
    {
     "kind": "rss",
@@ -414,20 +415,414 @@
   "homepage_status": 200,
   "homepage_links": 41,
   "homepage_fresh": 0,
-  "discovery": [],
-  "method": "",
-  "method_url": "",
-  "links_found": 0,
-  "newest": "",
-  "oldest": "",
-  "homepage_in_method_pct": 0.0,
+  "homepage_newest": "",
+  "discovery": [
+   {
+    "kind": "rss",
+    "url": "https://tvrain.tv/export/rss/all.xml",
+    "result": 200,
+    "items": 60,
+    "newest": "2026-12-20",
+    "oldest": "2026-12-18",
+    "homepage_overlap_pct": 53.7
+   },
+   {
+    "kind": "rss",
+    "url": "https://tvrain.tv/export/rss/news.xml",
+    "result": 200,
+    "items": 60,
+    "newest": "2026-12-20",
+    "oldest": "2026-12-18",
+    "homepage_overlap_pct": 39.0
+   },
+   {
+    "kind": "rss",
+    "url": "https://tvrain.ru/export/rss/all.xml",
+    "result": 200,
+    "items": 60,
+    "newest": "2026-12-20",
+    "oldest": "2026-12-18",
+    "homepage_overlap_pct": 53.7
+   },
+   {
+    "kind": "rss",
+    "url": "https://rss.simplecast.com/podcasts/7121/rss",
+    "result": 404,
+    "items": 0
+   }
+  ],
+  "method": "rss",
+  "method_url": "https://tvrain.tv/export/rss/all.xml",
+  "links_found": 60,
+  "newest": "2026-12-20",
+  "oldest": "2026-12-18",
+  "homepage_in_method_pct": 53.7,
   "rejected_feed": {},
-  "articles": [],
-  "stats": {},
-  "warnings": [],
-  "verdict": "ошибка разведки",
-  "verdict_reason": "Traceback (most recent call last):\n  File \"/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py\", line 692, in recon_outlet\n    links = await discover(outlet, f, res, today)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py\", line 424, in discover\n    res.homepage_fresh = sum(\n                         ~~~^\n        1 for link in hp_links if link.day and days_old(link.day, today) <= FRESH_DAYS\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py\", line 425, in <genexpr>\n    1 for link in hp_links if link.day and days_old(link.day, today) <= FRESH_DAYS\n                                           ~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py\", line 264, in days_old\n    return (today - date.fromisoformat(day)).days if day else None\n                    ~~~~~~~~~~~~~~~~~~^^^^^\nValueError: month must be in 1..12, not 18\n",
-  "exclusion_candidates": {},
+  "articles": [
+   {
+    "url": "https://tvrain.tv/teleshow/drama-queens/urgant-ob-ohlobystine-kak-otmenili-sobchak-navka-o-peskove-putin-gimnopisets-lebedev-protiv-zhenschin-579708",
+    "status": 200,
+    "title": "Ургант об Охлобыстине. Как отменили Собчак. Навка о Пескове. Путин гимнописец. Лебедев против женщин",
+    "text_len": 307,
+    "text_head": "Ургант об Охлобыстине. Как отменили Собчак. Навка о Пескове. Путин гимнописец. Лебедев против женщин Обсудили: что Татьяна Навка рассказала о «Лебедином озере» и Пескове, как Путин оправдывался за заб",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 96738,
+    "feed_date": "Sun, 20 Dec 2026 23:07:51 +0300",
+    "feed_text_len": 218,
+    "categories": [],
+    "suspect": [
+     "path:/teleshow/"
+    ],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/teleshow/here_and_now/news-201226-18-579707",
+    "status": 200,
+    "title": "Полный блэкаут в Крыму. Жители Благовещенска замерзают. Зеленский против отставки Залужного?",
+    "text_len": 469,
+    "text_head": "Полный блэкаут в Крыму. Жители Благовещенска замерзают. Зеленский против отставки Залужного? Вечерние новости «Здесь и сейчас» с Надеждой Метальниковой. Весь аннексированный Крым остался без света пос",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 95582,
+    "feed_date": "Sun, 20 Dec 2026 22:52:41 +0300",
+    "feed_text_len": 109,
+    "categories": [],
+    "suspect": [
+     "path:/teleshow/"
+    ],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/nekotorye-evropejskie-razvedki-stali-skryvat-ot-ssha-dannye-o-planah-ukrainskih-udarov-utverzhdaet-wsj-579706",
+    "status": 200,
+    "title": "Некоторые европейские разведки стали скрывать от США данные о планах украинских ударов, утверждает WSJ",
+    "text_len": 1135,
+    "text_head": "Некоторые европейские разведки стали скрывать от США данные о планах украинских ударов, утверждает WSJ Некоторые европейские разведки начали утаивать от США данные о планах украинских ударов. Они опас",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 99659,
+    "feed_date": "Sun, 20 Dec 2026 18:56:58 +0300",
+    "feed_text_len": 263,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/teleshow/here_and_now/news-201226-14-579697",
+    "status": 200,
+    "title": "Новый удар по Крымскому мосту. Россия может стоять за взрывом в Сербии. Массовые протесты в Израиле",
+    "text_len": 396,
+    "text_head": "Новый удар по Крымскому мосту. Россия может стоять за взрывом в Сербии. Массовые протесты в Израиле Включайте новости «Здесь и сейчас» с Надеждой Метальниковой. ВСУ атаковали Крымский мост 200 дронами",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 95230,
+    "feed_date": "Sun, 20 Dec 2026 18:33:03 +0300",
+    "feed_text_len": 100,
+    "categories": [],
+    "suspect": [
+     "path:/teleshow/"
+    ],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/detskaja-ombudsmen-okkupirovannoj-chasti-zaporozhskoj-oblasti-ne-smogla-objasnit-zachem-tam-razreshili-braki-s-14-let-579705",
+    "status": 200,
+    "title": "Браки с 14 лет разрешили в оккупированной части Запорожской области",
+    "text_len": 1491,
+    "text_head": "Детская омбудсмен оккупированной части Запорожской области не смогла объяснить, зачем там разрешили браки с 14 лет «Законодатели принимали, народные избранники, нужно будет у них уточнить. Было обсужд",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 102217,
+    "feed_date": "Sun, 20 Dec 2026 18:27:24 +0300",
+    "feed_text_len": 348,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/v-nekotoryh-vkusvillah-v-moskve-doroguju-rybu-ubrali-s-prilavkov-iz-za-krazh-i-vydajut-po-prosbe-pokupatelej-579704",
+    "status": 200,
+    "title": "В некоторых «Вкусвиллах» в Москве дорогую рыбу убрали с прилавков из-за краж и выдают по просьбе покупателей",
+    "text_len": 720,
+    "text_head": "В некоторых «Вкусвиллах» в Москве дорогую рыбу убрали с прилавков из-за краж и выдают по просьбе покупателей В Москве некоторые магазины «Вкусвилл» убрали из торговых залов дорогую рыбу и выдают ее то",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 97152,
+    "feed_date": "Sun, 20 Dec 2026 17:51:59 +0300",
+    "feed_text_len": 264,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/odno-iz-samyh-obsuzhdaemyh-video-poslednih-dnej-nlo-obnaruzhennoe-nasa-v-solnechnoj-sisteme-tak-vot-eto-ne-inoplanetjane-579703",
+    "status": 200,
+    "title": "НАСА обнаружило НЛО в Солнечной системе? Что это на самом деле",
+    "text_len": 1489,
+    "text_head": "Одно из самых обсуждаемых видео последних дней — «НЛО, обнаруженное NASA в Солнечной системе». Так вот, это не инопланетяне Речь об объединенной в видео серии снимков бортового коронографа C3 зонда SO",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 101876,
+    "feed_date": "Sun, 20 Dec 2026 16:56:33 +0300",
+    "feed_text_len": 432,
+    "categories": [],
+    "suspect": [
+     "title:\\bвидео\\b"
+    ],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/v-vsu-zajavili-chto-porazili-zheleznodorozhnuju-chast-krymskogo-mosta-579702",
+    "status": 200,
+    "title": "В ВСУ заявили, что поразили железнодорожную часть Крымского моста",
+    "text_len": 734,
+    "text_head": "В ВСУ заявили, что поразили железнодорожную часть Крымского моста Украинские военные и спецслужбы провели многоэтапную операцию против Крымского моста и нанесли удар по его железнодорожной части, сооб",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 96978,
+    "feed_date": "Sun, 20 Dec 2026 16:44:49 +0300",
+    "feed_text_len": 295,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/gendirektora-organizatsii-po-provedeniju-prazdnikov-zaderzhali-posle-pozhara-v-restorane-butler-v-tsentre-moskvy-579701",
+    "status": 200,
+    "title": "Гендиректора организации по проведению праздников задержали после пожара в ресторане Butler в центре Москвы",
+    "text_len": 917,
+    "text_head": "Гендиректора организации по проведению праздников задержали после пожара в ресторане Butler в центре Москвы Ей предъявили обвинение в оказании услуг, не отвечающих требованиям безопасности, сообщили в",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 98649,
+    "feed_date": "Sun, 20 Dec 2026 16:02:03 +0300",
+    "feed_text_len": 259,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/peskov-ne-znal-chto-putin-napisal-strochki-dlja-gimna-rossii-579700",
+    "status": 200,
+    "title": "Песков не знал, что Путин написал строчки для гимна России",
+    "text_len": 474,
+    "text_head": "Песков не знал, что Путин написал строчки для гимна России «Я совсем недавно узнал и удивился. Но он не гимн, он писал только несколько фраз, но, с другой стороны, это одна из самых впечатляющих фраз ",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 95132,
+    "feed_date": "Sun, 20 Dec 2026 14:33:03 +0300",
+    "feed_text_len": 234,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/v-irane-vsled-za-irakom-zapretili-prodavat-gta-vi-579699",
+    "status": 200,
+    "title": "В Иране вслед за Ираком запретили продавать GTA VI",
+    "text_len": 543,
+    "text_head": "В Иране вслед за Ираком запретили продавать GTA VI Запрет действует и для интернет-площадок, и для обычных магазинов, пишет агентство Shafaq News со ссылкой на Национальный фонд компьютерных игр Ирана",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 94679,
+    "feed_date": "Sun, 20 Dec 2026 14:29:37 +0300",
+    "feed_text_len": 162,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/nas-ubet-ne-jadernyj-udar-nanesennyj-ai-a-udushajuschaja-bjurokratija-kotoruju-on-vydumaet-ekspert-o-tom-stoit-li-bojatsja-stremitelnogo-razvitija-ii-i-kakih-peremen-zhdat-v-blizhajshee-vremja-579644",
+    "status": 200,
+    "title": "Чем опасен ИИ для человека?",
+    "text_len": 8656,
+    "text_head": "«Нас убьет не ядерный удар, нанесенный AI, а удушающая бюрократия, которую он выдумает». Эксперт — о том, стоит ли бояться стремительного развития ИИ и каких перемен ждать в ближайшее время Андрей Дор",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 152597,
+    "feed_date": "Sun, 20 Dec 2026 13:46:05 +0300",
+    "feed_text_len": 533,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/evrokomissija-predlozhila-ne-vydavat-mnogokratnye-shengenskie-vizy-rossijanam-kotorye-zhivut-za-granitsej-579698",
+    "status": 200,
+    "title": "Еврокомиссия предложила не выдавать многократные шенгенские визы россиянам, которые живут за границей",
+    "text_len": 1318,
+    "text_head": "Еврокомиссия предложила не выдавать многократные шенгенские визы россиянам, которые живут за границей Еврокомиссия предложила странам Шенгена не выдавать многократные краткосрочные визы россиянам, есл",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 101029,
+    "feed_date": "Sun, 20 Dec 2026 13:43:00 +0300",
+    "feed_text_len": 313,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/v-belgorodskoj-i-brjanskoj-oblastjah-iz-za-ukrainskih-udarov-pogibli-chetyre-cheloveka-14-raneny-579696",
+    "status": 200,
+    "title": "В Белгородской и Брянской областях из-за украинских ударов погибли четыре человека, 14 ранены",
+    "text_len": 752,
+    "text_head": "В Белгородской и Брянской областях из-за украинских ударов погибли четыре человека, 14 ранены В Белгородской области за сутки погибли двое мужчин, еще девять человек ранены, трое из них тяжело. 19 дек",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 97289,
+    "feed_date": "Sun, 20 Dec 2026 13:04:34 +0300",
+    "feed_text_len": 92,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/za-sutki-v-zaporozhe-iz-za-rossijskih-udarov-pogibli-chetyre-cheloveka-65-raneny-579695",
+    "status": 200,
+    "title": "За сутки в Запорожье из-за российских ударов погибли четыре человека, 65 ранены",
+    "text_len": 734,
+    "text_head": "За сутки в Запорожье из-за российских ударов погибли четыре человека, 65 ранены Вечером 19 декабря после удара по Вознесеновскому району погибли два человека, еще 17 были ранены, сообщили в Запорожско",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 96521,
+    "feed_date": "Sun, 20 Dec 2026 12:58:06 +0300",
+    "feed_text_len": 58,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/ft-zelenskij-ne-mozhet-najti-posla-v-ssha-glavnye-kandidaty-otkazyvajutsja-ili-dajut-ponjat-chto-im-eto-neinteresno-579694",
+    "status": 200,
+    "title": "FT: Зеленский не может найти посла в США. Главные кандидаты отказываются или дают понять, что им это неинтересно",
+    "text_len": 1896,
+    "text_head": "FT: Зеленский не может найти посла в США. Главные кандидаты отказываются или дают понять, что им это неинтересно Владимир Зеленский не может найти нового посла Украины в США, пишет Financial Times со ",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 107596,
+    "feed_date": "Sun, 20 Dec 2026 12:12:56 +0300",
+    "feed_text_len": 326,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/rossijanina-oshtrafovali-za-lajk-chuzhomu-kommentariju-pod-video-gde-bespilotniki-vsu-ubivajut-rossijskih-soldat-579693",
+    "status": 200,
+    "title": "Россиянина оштрафовали за лайк чужому комментарию под видео, где беспилотники ВСУ убивают российских солдат",
+    "text_len": 1304,
+    "text_head": "Россиянина оштрафовали за лайк чужому комментарию под видео, где беспилотники ВСУ убивают российских солдат Пыть-Яхский городской суд Ханты-Мансийского автономного округа оштрафовал на 40 тысяч рублей",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 101509,
+    "feed_date": "Sun, 20 Dec 2026 10:58:47 +0300",
+    "feed_text_len": 351,
+    "categories": [],
+    "suspect": [
+     "title:\\bвидео\\b"
+    ],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/amerikanskaja-razvedka-obvinila-kreml-vo-vzryvah-na-zavode-v-serbii-gde-pogibli-ne-menshe-16-chelovek-579692",
+    "status": 200,
+    "title": "Американская разведка обвинила Кремль во взрывах на заводе в Сербии, где погибли не меньше 16 человек",
+    "text_len": 1358,
+    "text_head": "Американская разведка обвинила Кремль во взрывах на заводе в Сербии, где погибли не меньше 16 человек Американская разведка пришла к выводу, что за взрывами на сербском заводе взрывчатки «Прва Искра» ",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 103244,
+    "feed_date": "Sun, 20 Dec 2026 10:34:15 +0300",
+    "feed_text_len": 473,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/news/ukrainskie-voennye-snova-atakovali-krymskij-most-579691",
+    "status": 200,
+    "title": "Украинские военные снова атаковали Крымский мост",
+    "text_len": 646,
+    "text_head": "Украинские военные снова атаковали Крымский мост В ночь на 20 декабря ВСУ снова атаковали Крымский мост, выпустив больше 200 дронов и ракет, сообщил глава аннексированного Крыма Сергей Аксенов. По его",
+    "date": "2026-12-20",
+    "author": "TV Rain; Inc",
+    "html_len": 96315,
+    "feed_date": "Sun, 20 Dec 2026 10:23:05 +0300",
+    "feed_text_len": 317,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://tvrain.tv/teleshow/here_and_now/moschnaja-ataka-dronov-579682",
+    "status": 200,
+    "title": "Мощная атака дронов на юг России. Герасимов: НАТО готовит блокаду Калининграда. Залужный в отставке",
+    "text_len": 481,
+    "text_head": "Мощная атака дронов на юг России. Герасимов: НАТО готовит блокаду Калининграда. Залужный в отставке Дневные новости с Тихоном Дзядко в 14.00 мск — Украинские беспилотники атаковали Ростовскую область.",
+    "date": "2026-12-19",
+    "author": "TV Rain; Inc",
+    "html_len": 96894,
+    "feed_date": "Sat, 19 Dec 2026 19:10:44 +0300",
+    "feed_text_len": 408,
+    "categories": [],
+    "suspect": [
+     "path:/teleshow/"
+    ],
+    "looks_js": false,
+    "error": ""
+   }
+  ],
+  "stats": {
+   "checked": 20,
+   "http_ok": 20,
+   "http_ok_pct": 100.0,
+   "text_ge_300_pct": 100.0,
+   "date_pct": 100.0,
+   "date_from_page_pct": 100.0,
+   "author_pct": 100.0,
+   "distinct_authors": 1,
+   "median_text_len": 743,
+   "feed_full_text_pct": 0.0,
+   "js_suspect": 0,
+   "statuses": {
+    "200": 20
+   }
+  },
+  "warnings": [
+   "автор у всех материалов один и тот же («TV Rain; Inc») — это название издания, а не автор"
+  ],
+  "verdict": "RSS, всё хорошо",
+  "verdict_reason": "лента https://tvrain.tv/export/rss/all.xml, самый свежий материал 2026-12-20",
+  "exclusion_candidates": {
+   "path:/teleshow/": {
+    "seen": 4,
+    "short_text": 0
+   },
+   "title:\\bвидео\\b": {
+    "seen": 2,
+    "short_text": 0
+   }
+  },
   "top_categories": {}
  },
  {
@@ -456,6 +851,7 @@
   "homepage_status": 200,
   "homepage_links": 70,
   "homepage_fresh": 39,
+  "homepage_newest": "2026-12-20",
   "discovery": [
    {
     "kind": "rss",
@@ -664,7 +1060,7 @@
     "text_head": "Европейский Союз осудил повешения, назвав это «крайне прискорбным шагом» и призвав Иорданию «восстановить мораторий на казни». В воскресенье в Иордании повесили девять человек, осуждённых за преступле",
     "date": "2026-12-20",
     "author": "Nathan Rennolds",
-    "html_len": 327111,
+    "html_len": 327290,
     "feed_date": "Sun, 20 Dec 2026 14:49:41 +0100",
     "feed_text_len": 126,
     "categories": [],
@@ -859,6 +1255,7 @@
   "homepage_status": 200,
   "homepage_links": 42,
   "homepage_fresh": 0,
+  "homepage_newest": "2026-11-01",
   "discovery": [
    {
     "kind": "rss",
@@ -1262,11 +1659,10 @@
    }
   },
   "warnings": [
-   "в ленте только 0.0% материалов с главной — лента может быть неполной",
-   "самый свежий найденный материал 2026-11-10 (41 дн. назад)"
+   "в ленте только 0.0% материалов с главной — лента может быть неполной"
   ],
-  "verdict": "RSS, всё хорошо",
-  "verdict_reason": "лента https://svtv.org/feed/rss/, самый свежий материал 2026-11-10",
+  "verdict": "издание не обновляется",
+  "verdict_reason": "самый свежий материал и в источнике, и на главной — 2026-11-10 (41 дн. назад); сбор технически работает (rss: https://svtv.org/feed/rss/)",
   "exclusion_candidates": {},
   "top_categories": {
    "Новость": 20
@@ -1286,6 +1682,7 @@
   "homepage_status": 200,
   "homepage_links": 100,
   "homepage_fresh": 72,
+  "homepage_newest": "2026-12-21",
   "discovery": [
    {
     "kind": "rss",
@@ -1322,7 +1719,7 @@
     "text_head": "Зимнее солнцестояние: когда наконец начнет прибавляться день В понедельник, 21 декабря, в 23:50 по московскому времени наступит астрономическая зима. В Петербурге продолжительность светового дня соста",
     "date": "2026-12-21",
     "author": "Денис Лебедев",
-    "html_len": 569580,
+    "html_len": 569850,
     "feed_date": "Sun, 20 Dec 2026 22:30:28 +0000",
     "feed_text_len": 206,
     "categories": [
@@ -1342,7 +1739,7 @@
     "text_head": "Покупателям новогодних елок рекомендуют вооружиться рулеткой, не стесняться мять хвою и проверять ветки на прочность. О том, как выбрать праздничное дерево и не встретить Новый год с голым стволом пос",
     "date": "2026-12-21",
     "author": "Милена Солдатенко",
-    "html_len": 581810,
+    "html_len": 582506,
     "feed_date": "Sun, 20 Dec 2026 22:11:51 +0000",
     "feed_text_len": 46,
     "categories": [
@@ -1360,7 +1757,7 @@
     "text_head": "В Калининграде спасли лося, которого нашел и оберегал до приезда волонтеров капитан полиции Игорь Андреев. Об этом 20 декабря сообщили в приюте «Биосфера Балтики». По словам представителей приюта, пол",
     "date": "2026-12-21",
     "author": "Артур Токарев",
-    "html_len": 567703,
+    "html_len": 567182,
     "feed_date": "Sun, 20 Dec 2026 21:56:45 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1378,7 +1775,7 @@
     "text_head": "Сцену, достойную фильма о Рокки Бальбоа, разыграли на ринге два британских боксера. Эш Смолл и Тим Хили одновременно нанесли друг другу удары и рухнули на настил. Редкий для бокса двойной нокдаун прои",
     "date": "2026-12-21",
     "author": "Милена Солдатенко",
-    "html_len": 566901,
+    "html_len": 559700,
     "feed_date": "Sun, 20 Dec 2026 21:45:23 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1396,7 +1793,7 @@
     "text_head": "В первые дни нового года Земля окажется на минимальном расстоянии от Солнца, а его диск будет выглядеть самым большим за весь 2027 год. Наша планета пройдет перигелий — ближайшую к звезде точку своей ",
     "date": "2026-12-21",
     "author": "Милена Солдатенко",
-    "html_len": 556723,
+    "html_len": 556972,
     "feed_date": "Sun, 20 Dec 2026 21:37:12 +0000",
     "feed_text_len": 37,
     "categories": [
@@ -1414,7 +1811,7 @@
     "text_head": "Главный редактор RT и медиагруппы «Россия сегодня» Маргарита Симоньян сообщила, что пока не победила онкологию. Впереди у нее еще несколько лет лечения. Об этом журналистка рассказала 20 декабря в сво",
     "date": "2026-12-21",
     "author": "Милена Солдатенко",
-    "html_len": 567100,
+    "html_len": 567893,
     "feed_date": "Sun, 20 Dec 2026 21:22:47 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1432,7 +1829,7 @@
     "text_head": "В 2027 году человечество может научиться разговаривать с животными, гуманитарии — вновь стать востребованными специалистами, а президент США Дональд Трамп — отправиться в столицу Северной Кореи. Агент",
     "date": "2026-12-21",
     "author": "Милена Солдатенко",
-    "html_len": 570359,
+    "html_len": 570333,
     "feed_date": "Sun, 20 Dec 2026 21:08:32 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1450,7 +1847,7 @@
     "text_head": "21 декабря 2026 года в 23:50 по московскому времени наступит зимнее солнцестояние. В регионах России, расположенных восточнее московского часового пояса, это астрономическое событие придется уже на 22",
     "date": "2026-12-21",
     "author": "Мария Джанлы",
-    "html_len": 646778,
+    "html_len": 646037,
     "feed_date": "Sun, 20 Dec 2026 21:00:00 +0000",
     "feed_text_len": 76,
     "categories": [
@@ -1468,7 +1865,7 @@
     "text_head": "Город Эрзурум на северо-востоке Турции охвачен почти сибирскими морозами. Из-за такой погоды в местном аэропорту произошел казус: в прибывшем из Стамбула самолете не смогли открыть дверь. Как сообщает",
     "date": "2026-12-20",
     "author": "Виктория Трофимова",
-    "html_len": 570342,
+    "html_len": 569264,
     "feed_date": "Sun, 20 Dec 2026 20:54:18 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1486,7 +1883,7 @@
     "text_head": "Двое родственников Дональда Трампа были членами Национал-социалистической немецкой рабочей партии (НСДАП). Журналисты издания Bild нашли их в оцифрованном немецком архиве. Об этом издание сообщает 20 ",
     "date": "2026-12-20",
     "author": "Артур Токарев",
-    "html_len": 565570,
+    "html_len": 565403,
     "feed_date": "Sun, 20 Dec 2026 20:40:32 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1504,7 +1901,7 @@
     "text_head": "Даже если морозы к вам еще не пришли, будьте уверены: всё еще впереди. А значит, и проблемы с авто еще будут: севший аккумулятор, примерзшие двери, вставшая колом омывайка — классические зимние «радос",
     "date": "2026-12-20",
     "author": "Кристина Калинина",
-    "html_len": 628244,
+    "html_len": 627248,
     "feed_date": "Sun, 20 Dec 2026 20:38:00 +0000",
     "feed_text_len": 82,
     "categories": [
@@ -1523,7 +1920,7 @@
     "text_head": "Папа римский Лев XIV выразил надежду, что прекращение огня между Россией и Украиной на время рождественских и новогодних праздников станет шагом к долгосрочному урегулированию конфликта. Об этом понти",
     "date": "2026-12-20",
     "author": "Милена Солдатенко",
-    "html_len": 574616,
+    "html_len": 574606,
     "feed_date": "Sun, 20 Dec 2026 20:25:11 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1541,7 +1938,7 @@
     "text_head": "Кандидат в президенты Франции от ультраправой партии «Национальное объединение» Марин Ле Пен намерена продолжить поставки оружия Украине в случае победы на выборах. Однако с дополнительной финансовой ",
     "date": "2026-12-20",
     "author": "Милена Солдатенко",
-    "html_len": 576958,
+    "html_len": 577547,
     "feed_date": "Sun, 20 Dec 2026 20:11:29 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1559,7 +1956,7 @@
     "text_head": "Несколько тысяч человек вышли на акцию протеста в центре Тбилиси из-за ужесточения законодательства о бездомных животных. Демонстранты собрались у здания парламента Грузии. Об этом 20 декабря сообщает",
     "date": "2026-12-20",
     "author": "Милена Солдатенко",
-    "html_len": 567297,
+    "html_len": 566413,
     "feed_date": "Sun, 20 Dec 2026 19:57:09 +0000",
     "feed_text_len": 41,
     "categories": [
@@ -1577,7 +1974,7 @@
     "text_head": "Находящегося под арестом бывшего президента Армении Роберта Кочаряна доставили в медицинский центр «Эребуни» для дополнительного обследования. Перевода политика именно в эту больницу его адвокаты доби",
     "date": "2026-12-20",
     "author": "Милена Солдатенко",
-    "html_len": 569396,
+    "html_len": 570482,
     "feed_date": "Sun, 20 Dec 2026 19:29:51 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1595,7 +1992,7 @@
     "text_head": "Салат оливье — одно из обязательных блюд новогоднего стола. Кажется, что он был с нами всегда. Почти все знают байку про французского повара, который придумал это блюдо в московском ресторане «Эрмитаж",
     "date": "2026-12-20",
     "author": "Стас Соколов",
-    "html_len": 661450,
+    "html_len": 661444,
     "feed_date": "Sun, 20 Dec 2026 19:28:00 +0000",
     "feed_text_len": 74,
     "categories": [
@@ -1614,7 +2011,7 @@
     "text_head": "Экспорт российского дизельного топлива в 2027 году может немного восстановиться, однако до прежних объемов ему будет далеко. Ограниченные поставки из России и с Ближнего Востока, по прогнозам аналитик",
     "date": "2026-12-20",
     "author": "Милена Солдатенко",
-    "html_len": 565847,
+    "html_len": 567981,
     "feed_date": "Sun, 20 Dec 2026 19:13:26 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1632,7 +2029,7 @@
     "text_head": "Двух щенков нашли в деревне Рюмки Ломоносовского района. Малыши были обнаружены в той самой норе, откуда на неделе волонтеры вытащили их убитую мать и одного из братьев. Фото пушистых детей подземелья",
     "date": "2026-12-20",
     "author": "Виктория Трофимова",
-    "html_len": 568329,
+    "html_len": 568200,
     "feed_date": "Sun, 20 Dec 2026 18:58:53 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1650,7 +2047,7 @@
     "text_head": "Белгородская область вечером 20 декабря подверглась массированной атаке беспилотников. Повреждены здания. По предварительным данным, есть пострадавшие, сообщил в своем телеграм-канале губернатор регио",
     "date": "2026-12-20",
     "author": "Виктория Трофимова",
-    "html_len": 570943,
+    "html_len": 570658,
     "feed_date": "Sun, 20 Dec 2026 18:44:05 +0000",
     "feed_text_len": 0,
     "categories": [
@@ -1668,7 +2065,7 @@
     "text_head": "Как вечен спор, что появилось первее — курица или яйцо, так и каждый год воскресает выбор — на что важнее потратить больше времени перед Новым годом: прическу, макияж, наряд, уборку или праздничный ст",
     "date": "2026-12-20",
     "author": "Анна Хемлих",
-    "html_len": 599322,
+    "html_len": 599957,
     "feed_date": "Sun, 20 Dec 2026 18:29:00 +0000",
     "feed_text_len": 85,
     "categories": [
@@ -1729,6 +2126,7 @@
   "homepage_status": 200,
   "homepage_links": 73,
   "homepage_fresh": 0,
+  "homepage_newest": "2026-12-18",
   "discovery": [
    {
     "kind": "rss",
@@ -1770,38 +2168,6 @@
   "homepage_in_method_pct": 16.4,
   "rejected_feed": {},
   "articles": [
-   {
-    "url": "https://doxa.team/news/2025-09-30-un-climate",
-    "status": 200,
-    "title": "ООН снова заседает, чтобы достичь климатических соглашений. Может ли это что-то поменять?",
-    "text_len": 14389,
-    "text_head": "Если вы находитесь в России или планируете в нее возвращаться, вам нельзя репостить наши материалы в соцсетях, ссылаться на них и публиковать цитаты. Подробнее о том, что можно и нельзя, читайте в кар",
-    "date": "2025-09-30",
-    "author": "DOXA team",
-    "html_len": 275200,
-    "feed_date": "2025-09-30",
-    "feed_text_len": 0,
-    "categories": [],
-    "suspect": [],
-    "looks_js": false,
-    "error": ""
-   },
-   {
-    "url": "https://doxa.team/news/2026-10-02-war",
-    "status": 200,
-    "title": "Хроника войны в Украине и в России",
-    "text_len": 105828,
-    "text_head": "Полномасштабное вторжение российских войск в Украину началось 24 февраля 2022 года. Управление Верховного комиссара ООН по правам человека 8 мая 2025 года сообщило, что с начала боевых действий в Укра",
-    "date": "2026-10-02",
-    "author": "DOXA team",
-    "html_len": 761910,
-    "feed_date": "2026-10-02",
-    "feed_text_len": 0,
-    "categories": [],
-    "suspect": [],
-    "looks_js": false,
-    "error": ""
-   },
    {
     "url": "https://doxa.team/news/2026-12-18-cnn-us-military-operation-cuba-planning",
     "status": 200,
@@ -1993,6 +2359,38 @@
     "suspect": [],
     "looks_js": false,
     "error": ""
+   },
+   {
+    "url": "https://doxa.team/news/2026-10-02-war",
+    "status": 200,
+    "title": "Хроника войны в Украине и в России",
+    "text_len": 105828,
+    "text_head": "Полномасштабное вторжение российских войск в Украину началось 24 февраля 2022 года. Управление Верховного комиссара ООН по правам человека 8 мая 2025 года сообщило, что с начала боевых действий в Укра",
+    "date": "2026-10-02",
+    "author": "DOXA team",
+    "html_len": 761910,
+    "feed_date": "2026-10-02",
+    "feed_text_len": 0,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
+   },
+   {
+    "url": "https://doxa.team/news/2025-09-30-un-climate",
+    "status": 200,
+    "title": "ООН снова заседает, чтобы достичь климатических соглашений. Может ли это что-то поменять?",
+    "text_len": 14389,
+    "text_head": "Если вы находитесь в России или планируете в нее возвращаться, вам нельзя репостить наши материалы в соцсетях, ссылаться на них и публиковать цитаты. Подробнее о том, что можно и нельзя, читайте в кар",
+    "date": "2025-09-30",
+    "author": "DOXA team",
+    "html_len": 275200,
+    "feed_date": "2025-09-30",
+    "feed_text_len": 0,
+    "categories": [],
+    "suspect": [],
+    "looks_js": false,
+    "error": ""
    }
   ],
   "stats": {
@@ -2009,13 +2407,18 @@
    "js_suspect": 0,
    "statuses": {
     "200": 14
+   },
+   "repeated_text_start": {
+    "text": "Если вы находитесь в России или планируете в нее возвращатьс",
+    "articles": 13
    }
   },
   "warnings": [
-   "автор у всех материалов один и тот же («DOXA team») — это название издания, а не автор"
+   "автор у всех материалов один и тот же («DOXA team») — это название издания, а не автор",
+   "у 13 из 14 материалов текст начинается одинаково: «Если вы находитесь в России или планируете в нее возвращатьс…» — это служебная плашка, её нужно вырезать до построения лида"
   ],
-  "verdict": "нужна страница-список",
-  "verdict_reason": "ссылки со страницы https://doxa.team/news, извлечение текста хорошее",
+  "verdict": "нужны селекторы",
+  "verdict_reason": "источник list: https://doxa.team/news; текст извлекается, но вместе со служебной плашкой в начале — нужен селектор или правило вырезания",
   "exclusion_candidates": {},
   "top_categories": {}
  }

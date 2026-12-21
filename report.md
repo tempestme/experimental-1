@@ -1,15 +1,15 @@
 # Разведка изданий — сырой отчёт
 
-*Прогон 2026-12-21 00:46 UTC. User-Agent: `NewsStoriesResearch/0.1 (research crawler; low volume)`. Порог текста: 300 символов. Лента считается застрявшей, если самый свежий материал старше 3 дн.*
+*Прогон 2026-12-21 00:49 UTC. User-Agent: `NewsStoriesResearch/0.1 (research crawler; low volume)`. Порог текста: 300 символов. Лента считается застрявшей, если самый свежий материал старше 3 дн.*
 
 | Издание | Вердикт | Способ | Ссылок | Свежайший | С главной в источнике | HTTP 200 | Текст ≥300 | Дата | Медиана текста | Полный текст в ленте |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Медуза | **RSS, всё хорошо** | rss | 30 | 2026-12-20 | 51.0% | 100.0% | 100.0% | 100.0% | 1834 | 85.0% |
-| Дождь | **ошибка разведки** |  | 0 |  | 0.0% | 0% | 0% | 0% | 0 | 0% |
+| Дождь | **RSS, всё хорошо** | rss | 60 | 2026-12-20 | 53.7% | 100.0% | 100.0% | 100.0% | 743 | 0.0% |
 | Euronews (ru) | **RSS, всё хорошо** | rss | 50 | 2026-12-20 | 52.9% | 100.0% | 100.0% | 100.0% | 2128 | 0.0% |
-| SVTV | **RSS, всё хорошо** | rss | 30 | 2026-11-10 | 0.0% | 100.0% | 100.0% | 100.0% | 2935 | 95.0% |
+| SVTV | **издание не обновляется** | rss | 30 | 2026-11-10 | 0.0% | 100.0% | 100.0% | 100.0% | 2935 | 95.0% |
 | Фонтанка | **RSS, всё хорошо** | rss | 100 | 2026-12-20 | 69.0% | 100.0% | 100.0% | 100.0% | 1855 | 0.0% |
-| DOXA | **нужна страница-список** | list | 14 | 2026-12-18 | 16.4% | 100.0% | 100.0% | 100.0% | 6485 | 0.0% |
+| DOXA | **нужны селекторы** | list | 14 | 2026-12-18 | 16.4% | 100.0% | 100.0% | 100.0% | 6485 | 0.0% |
 
 ## Медуза (`meduza`)
 
@@ -49,32 +49,41 @@
 
 ## Дождь (`tvrain`)
 
-- **Вердикт:** ошибка разведки
-
-```text
-Traceback (most recent call last):
-  File "/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py", line 692, in recon_outlet
-    links = await discover(outlet, f, res, today)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py", line 424, in discover
-    res.homepage_fresh = sum(
-                         ~~~^
-        1 for link in hp_links if link.day and days_old(link.day, today) <= FRESH_DAYS
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py", line 425, in <genexpr>
-    1 for link in hp_links if link.day and days_old(link.day, today) <= FRESH_DAYS
-                                           ~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py", line 264, in days_old
-    return (today - date.fromisoformat(day)).days if day else None
-                    ~~~~~~~~~~~~~~~~~~^^^^^
-ValueError: month must be in 1..12, not 18
-
-```
+- **Вердикт:** RSS, всё хорошо — лента https://tvrain.tv/export/rss/all.xml, самый свежий материал 2026-12-20
+- ⚠ автор у всех материалов один и тот же («TV Rain; Inc») — это название издания, а не автор
 - **Главная:** 200, ссылок на материалы 41 (свежих за 2 дн.: 0); **robots.txt:** 200, карты сайта: ['https://tvrain.tv/sitemap/xml/sitemap.xml']
-- **Способ сбора:**  ; даты  … ; авторов: 0
+- **Способ сбора:** rss https://tvrain.tv/export/rss/all.xml; даты 2026-12-18 … 2026-12-20; авторов: 1
 - **Что пробовали:**
+  - rss `https://tvrain.tv/export/rss/all.xml` → 200, items: 60, newest: 2026-12-20, homepage_overlap_pct: 53.7
+  - rss `https://tvrain.tv/export/rss/news.xml` → 200, items: 60, newest: 2026-12-20, homepage_overlap_pct: 39.0
+  - rss `https://tvrain.ru/export/rss/all.xml` → 200, items: 60, newest: 2026-12-20, homepage_overlap_pct: 53.7
+  - rss `https://rss.simplecast.com/podcasts/7121/rss` → 404, items: 0
+- **Кандидаты в правила исключения** (встречено / из них с коротким текстом):
+  - `path:/teleshow/`: 4 / 0
+  - `title:\bвидео\b`: 2 / 0
+
+| # | Статус | Текст | Дата (стр.) | Дата (лента) | Автор | Заголовок |
+|---|---|---|---|---|---|---|
+| 1 | 200 | 307 | 2026-12-20 | Sun, 20 Dec 2026 23:07:51 | TV Rain; Inc | [Ургант об Охлобыстине. Как отменили Собчак. Навка о Пескове. Путин гим](https://tvrain.tv/teleshow/drama-queens/urgant-ob-ohlobystine-kak-otmenili-sobchak-navka-o-peskove-putin-gimnopisets-lebedev-protiv-zhenschin-579708) |
+| 2 | 200 | 469 | 2026-12-20 | Sun, 20 Dec 2026 22:52:41 | TV Rain; Inc | [Полный блэкаут в Крыму. Жители Благовещенска замерзают. Зеленский прот](https://tvrain.tv/teleshow/here_and_now/news-201226-18-579707) |
+| 3 | 200 | 1135 | 2026-12-20 | Sun, 20 Dec 2026 18:56:58 | TV Rain; Inc | [Некоторые европейские разведки стали скрывать от США данные о планах у](https://tvrain.tv/news/nekotorye-evropejskie-razvedki-stali-skryvat-ot-ssha-dannye-o-planah-ukrainskih-udarov-utverzhdaet-wsj-579706) |
+| 4 | 200 | 396 | 2026-12-20 | Sun, 20 Dec 2026 18:33:03 | TV Rain; Inc | [Новый удар по Крымскому мосту. Россия может стоять за взрывом в Сербии](https://tvrain.tv/teleshow/here_and_now/news-201226-14-579697) |
+| 5 | 200 | 1491 | 2026-12-20 | Sun, 20 Dec 2026 18:27:24 | TV Rain; Inc | [Браки с 14 лет разрешили в оккупированной части Запорожской области](https://tvrain.tv/news/detskaja-ombudsmen-okkupirovannoj-chasti-zaporozhskoj-oblasti-ne-smogla-objasnit-zachem-tam-razreshili-braki-s-14-let-579705) |
+| 6 | 200 | 720 | 2026-12-20 | Sun, 20 Dec 2026 17:51:59 | TV Rain; Inc | [В некоторых «Вкусвиллах» в Москве дорогую рыбу убрали с прилавков из-з](https://tvrain.tv/news/v-nekotoryh-vkusvillah-v-moskve-doroguju-rybu-ubrali-s-prilavkov-iz-za-krazh-i-vydajut-po-prosbe-pokupatelej-579704) |
+| 7 | 200 | 1489 | 2026-12-20 | Sun, 20 Dec 2026 16:56:33 | TV Rain; Inc | [НАСА обнаружило НЛО в Солнечной системе? Что это на самом деле](https://tvrain.tv/news/odno-iz-samyh-obsuzhdaemyh-video-poslednih-dnej-nlo-obnaruzhennoe-nasa-v-solnechnoj-sisteme-tak-vot-eto-ne-inoplanetjane-579703) |
+| 8 | 200 | 734 | 2026-12-20 | Sun, 20 Dec 2026 16:44:49 | TV Rain; Inc | [В ВСУ заявили, что поразили железнодорожную часть Крымского моста](https://tvrain.tv/news/v-vsu-zajavili-chto-porazili-zheleznodorozhnuju-chast-krymskogo-mosta-579702) |
+| 9 | 200 | 917 | 2026-12-20 | Sun, 20 Dec 2026 16:02:03 | TV Rain; Inc | [Гендиректора организации по проведению праздников задержали после пожа](https://tvrain.tv/news/gendirektora-organizatsii-po-provedeniju-prazdnikov-zaderzhali-posle-pozhara-v-restorane-butler-v-tsentre-moskvy-579701) |
+| 10 | 200 | 474 | 2026-12-20 | Sun, 20 Dec 2026 14:33:03 | TV Rain; Inc | [Песков не знал, что Путин написал строчки для гимна России](https://tvrain.tv/news/peskov-ne-znal-chto-putin-napisal-strochki-dlja-gimna-rossii-579700) |
+| 11 | 200 | 543 | 2026-12-20 | Sun, 20 Dec 2026 14:29:37 | TV Rain; Inc | [В Иране вслед за Ираком запретили продавать GTA VI](https://tvrain.tv/news/v-irane-vsled-za-irakom-zapretili-prodavat-gta-vi-579699) |
+| 12 | 200 | 8656 | 2026-12-20 | Sun, 20 Dec 2026 13:46:05 | TV Rain; Inc | [Чем опасен ИИ для человека?](https://tvrain.tv/news/nas-ubet-ne-jadernyj-udar-nanesennyj-ai-a-udushajuschaja-bjurokratija-kotoruju-on-vydumaet-ekspert-o-tom-stoit-li-bojatsja-stremitelnogo-razvitija-ii-i-kakih-peremen-zhdat-v-blizhajshee-vremja-579644) |
+| 13 | 200 | 1318 | 2026-12-20 | Sun, 20 Dec 2026 13:43:00 | TV Rain; Inc | [Еврокомиссия предложила не выдавать многократные шенгенские визы росси](https://tvrain.tv/news/evrokomissija-predlozhila-ne-vydavat-mnogokratnye-shengenskie-vizy-rossijanam-kotorye-zhivut-za-granitsej-579698) |
+| 14 | 200 | 752 | 2026-12-20 | Sun, 20 Dec 2026 13:04:34 | TV Rain; Inc | [В Белгородской и Брянской областях из-за украинских ударов погибли чет](https://tvrain.tv/news/v-belgorodskoj-i-brjanskoj-oblastjah-iz-za-ukrainskih-udarov-pogibli-chetyre-cheloveka-14-raneny-579696) |
+| 15 | 200 | 734 | 2026-12-20 | Sun, 20 Dec 2026 12:58:06 | TV Rain; Inc | [За сутки в Запорожье из-за российских ударов погибли четыре человека, ](https://tvrain.tv/news/za-sutki-v-zaporozhe-iz-za-rossijskih-udarov-pogibli-chetyre-cheloveka-65-raneny-579695) |
+| 16 | 200 | 1896 | 2026-12-20 | Sun, 20 Dec 2026 12:12:56 | TV Rain; Inc | [FT: Зеленский не может найти посла в США. Главные кандидаты отказывают](https://tvrain.tv/news/ft-zelenskij-ne-mozhet-najti-posla-v-ssha-glavnye-kandidaty-otkazyvajutsja-ili-dajut-ponjat-chto-im-eto-neinteresno-579694) |
+| 17 | 200 | 1304 | 2026-12-20 | Sun, 20 Dec 2026 10:58:47 | TV Rain; Inc | [Россиянина оштрафовали за лайк чужому комментарию под видео, где беспи](https://tvrain.tv/news/rossijanina-oshtrafovali-za-lajk-chuzhomu-kommentariju-pod-video-gde-bespilotniki-vsu-ubivajut-rossijskih-soldat-579693) |
+| 18 | 200 | 1358 | 2026-12-20 | Sun, 20 Dec 2026 10:34:15 | TV Rain; Inc | [Американская разведка обвинила Кремль во взрывах на заводе в Сербии, г](https://tvrain.tv/news/amerikanskaja-razvedka-obvinila-kreml-vo-vzryvah-na-zavode-v-serbii-gde-pogibli-ne-menshe-16-chelovek-579692) |
+| 19 | 200 | 646 | 2026-12-20 | Sun, 20 Dec 2026 10:23:05 | TV Rain; Inc | [Украинские военные снова атаковали Крымский мост](https://tvrain.tv/news/ukrainskie-voennye-snova-atakovali-krymskij-most-579691) |
+| 20 | 200 | 481 | 2026-12-19 | Sat, 19 Dec 2026 19:10:44 | TV Rain; Inc | [Мощная атака дронов на юг России. Герасимов: НАТО готовит блокаду Кали](https://tvrain.tv/teleshow/here_and_now/moschnaja-ataka-dronov-579682) |
 
 ## Euronews (ru) (`euronews`)
 
@@ -114,9 +123,8 @@ ValueError: month must be in 1..12, not 18
 
 ## SVTV (`svtv`)
 
-- **Вердикт:** RSS, всё хорошо — лента https://svtv.org/feed/rss/, самый свежий материал 2026-11-10
+- **Вердикт:** издание не обновляется — самый свежий материал и в источнике, и на главной — 2026-11-10 (41 дн. назад); сбор технически работает (rss: https://svtv.org/feed/rss/)
 - ⚠ в ленте только 0.0% материалов с главной — лента может быть неполной
-- ⚠ самый свежий найденный материал 2026-11-10 (41 дн. назад)
 - **Главная:** 200, ссылок на материалы 42 (свежих за 2 дн.: 0); **robots.txt:** 200, карты сайта: ['https://svtv.org/sitemap.xml']
 - **Способ сбора:** rss https://svtv.org/feed/rss/; даты 2026-11-06 … 2026-11-10; авторов: 2
 - **Что пробовали:**
@@ -184,8 +192,9 @@ ValueError: month must be in 1..12, not 18
 
 ## DOXA (`doxa`)
 
-- **Вердикт:** нужна страница-список — ссылки со страницы https://doxa.team/news, извлечение текста хорошее
+- **Вердикт:** нужны селекторы — источник list: https://doxa.team/news; текст извлекается, но вместе со служебной плашкой в начале — нужен селектор или правило вырезания
 - ⚠ автор у всех материалов один и тот же («DOXA team») — это название издания, а не автор
+- ⚠ у 13 из 14 материалов текст начинается одинаково: «Если вы находитесь в России или планируете в нее возвращатьс…» — это служебная плашка, её нужно вырезать до построения лида
 - **Главная:** 200, ссылок на материалы 73 (свежих за 2 дн.: 0); **robots.txt:** 200, карты сайта: ['https://doxa.team/sitemap.xml']
 - **Способ сбора:** list https://doxa.team/news; даты 2025-09-30 … 2026-12-18; авторов: 1
 - **Что пробовали:**
@@ -197,17 +206,17 @@ ValueError: month must be in 1..12, not 18
 
 | # | Статус | Текст | Дата (стр.) | Дата (лента) | Автор | Заголовок |
 |---|---|---|---|---|---|---|
-| 1 | 200 | 14389 | 2025-09-30 | 2025-09-30 | DOXA team | [ООН снова заседает, чтобы достичь климатических соглашений. Может ли э](https://doxa.team/news/2025-09-30-un-climate) |
-| 2 | 200 | 105828 | 2026-10-02 | 2026-10-02 | DOXA team | [Хроника войны в Украине и в России](https://doxa.team/news/2026-10-02-war) |
-| 3 | 200 | 6987 | 2026-12-18 | 2026-12-18 | DOXA team | [CNN: США готовят военную операцию на Кубе](https://doxa.team/news/2026-12-18-cnn-us-military-operation-cuba-planning) |
-| 4 | 200 | 2976 | 2026-12-18 | 2026-12-18 | DOXA team | [40 вузов РФ принуждали студентов ставить «Макс»](https://doxa.team/news/2026-12-18-doxa-40-vuzov-max-messenger-2026) |
-| 5 | 200 | 4316 | 2026-12-18 | 2026-12-18 | DOXA team | [Удар Израиля по посту ООН в Сирии: погибли миротворцы](https://doxa.team/news/2026-12-18-israel-un-syria-strike) |
-| 6 | 200 | 3406 | 2026-12-17 | 2026-12-17 | DOXA team | [Anna's Archive закрывается после утраты серверов](https://doxa.team/news/2026-12-17-annas-archive-closing) |
-| 7 | 200 | 3115 | 2026-12-17 | 2026-12-17 | DOXA team | [ГИТР подтвердил домогательства Павла Платонова](https://doxa.team/news/2026-12-17-gitr-platonov-domogatelstva-studentki) |
-| 8 | 200 | 8508 | 2026-12-17 | 2026-12-17 | DOXA team | [Суд запретил книгу «Инфернальный феминизм»](https://doxa.team/news/2026-12-17-infernalnyi-feminizm-zapret) |
-| 9 | 200 | 10963 | 2026-12-16 | 2026-12-16 | DOXA team | [ИИ-вербовка африканцев на войну в России](https://doxa.team/news/2026-12-16-russia-africa-ai-recruitment-war) |
-| 10 | 200 | 5839 | 2026-12-16 | 2026-12-16 | DOXA team | [Погром ультраправых в Иерусалиме](https://doxa.team/news/2026-12-16-israel-right-wing-pogrom-jerusalem-new-government) |
-| 11 | 200 | 8028 | 2026-12-16 | 2026-12-16 | DOXA team | [Обмен 3404 пленными между Россией и Украиной](https://doxa.team/news/2026-12-16-russia-ukraine-prisoner-exchange-belarus) |
-| 12 | 200 | 5983 | 2026-12-15 | 2026-12-15 | DOXA team | [Украинки пожаловались в ООН на насилие военных РФ](https://doxa.team/news/2026-12-15-ukrainki-zhaloba-oon-nasilie-rf) |
-| 13 | 200 | 4775 | 2026-12-15 | 2026-12-15 | DOXA team | [Штурм сквота Rigaer94 в Берлине: баррикады и задержания](https://doxa.team/news/2026-12-15-berlin-rigaer94-shturm) |
-| 14 | 200 | 8521 | 2026-12-15 | 2026-12-15 | DOXA team | [G20 в Майами: Путин, Трамп и переговоры по Украине](https://doxa.team/news/2026-12-15-miami-putin-trump-ukraine) |
+| 1 | 200 | 6987 | 2026-12-18 | 2026-12-18 | DOXA team | [CNN: США готовят военную операцию на Кубе](https://doxa.team/news/2026-12-18-cnn-us-military-operation-cuba-planning) |
+| 2 | 200 | 2976 | 2026-12-18 | 2026-12-18 | DOXA team | [40 вузов РФ принуждали студентов ставить «Макс»](https://doxa.team/news/2026-12-18-doxa-40-vuzov-max-messenger-2026) |
+| 3 | 200 | 4316 | 2026-12-18 | 2026-12-18 | DOXA team | [Удар Израиля по посту ООН в Сирии: погибли миротворцы](https://doxa.team/news/2026-12-18-israel-un-syria-strike) |
+| 4 | 200 | 3406 | 2026-12-17 | 2026-12-17 | DOXA team | [Anna's Archive закрывается после утраты серверов](https://doxa.team/news/2026-12-17-annas-archive-closing) |
+| 5 | 200 | 3115 | 2026-12-17 | 2026-12-17 | DOXA team | [ГИТР подтвердил домогательства Павла Платонова](https://doxa.team/news/2026-12-17-gitr-platonov-domogatelstva-studentki) |
+| 6 | 200 | 8508 | 2026-12-17 | 2026-12-17 | DOXA team | [Суд запретил книгу «Инфернальный феминизм»](https://doxa.team/news/2026-12-17-infernalnyi-feminizm-zapret) |
+| 7 | 200 | 10963 | 2026-12-16 | 2026-12-16 | DOXA team | [ИИ-вербовка африканцев на войну в России](https://doxa.team/news/2026-12-16-russia-africa-ai-recruitment-war) |
+| 8 | 200 | 5839 | 2026-12-16 | 2026-12-16 | DOXA team | [Погром ультраправых в Иерусалиме](https://doxa.team/news/2026-12-16-israel-right-wing-pogrom-jerusalem-new-government) |
+| 9 | 200 | 8028 | 2026-12-16 | 2026-12-16 | DOXA team | [Обмен 3404 пленными между Россией и Украиной](https://doxa.team/news/2026-12-16-russia-ukraine-prisoner-exchange-belarus) |
+| 10 | 200 | 5983 | 2026-12-15 | 2026-12-15 | DOXA team | [Украинки пожаловались в ООН на насилие военных РФ](https://doxa.team/news/2026-12-15-ukrainki-zhaloba-oon-nasilie-rf) |
+| 11 | 200 | 4775 | 2026-12-15 | 2026-12-15 | DOXA team | [Штурм сквота Rigaer94 в Берлине: баррикады и задержания](https://doxa.team/news/2026-12-15-berlin-rigaer94-shturm) |
+| 12 | 200 | 8521 | 2026-12-15 | 2026-12-15 | DOXA team | [G20 в Майами: Путин, Трамп и переговоры по Украине](https://doxa.team/news/2026-12-15-miami-putin-trump-ukraine) |
+| 13 | 200 | 105828 | 2026-10-02 | 2026-10-02 | DOXA team | [Хроника войны в Украине и в России](https://doxa.team/news/2026-10-02-war) |
+| 14 | 200 | 14389 | 2025-09-30 | 2025-09-30 | DOXA team | [ООН снова заседает, чтобы достичь климатических соглашений. Может ли э](https://doxa.team/news/2025-09-30-un-climate) |
