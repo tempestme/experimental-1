@@ -34,10 +34,10 @@ test: ## Тесты (нужна база с применёнными мигра�
 	$(UV) pytest
 
 lint: ## Проверить стиль и ошибки
-	$(UV) ruff check . && $(UV) ruff format --check .
+	cd $(BACKEND) && uv run ruff check . && uv run ruff format --check .
 
 fmt: ## Отформатировать код
-	$(UV) ruff check --fix . && $(UV) ruff format .
+	cd $(BACKEND) && uv run ruff check --fix . && uv run ruff format .
 
 check: lint test ## lint + test
 
