@@ -1,7 +1,9 @@
 name: Outlet recon
 
 # Ручной запуск разведки изданий (этап 1, задача 2).
-# Actions → Outlet recon → Run workflow. Результат — артефакт recon-out (report.md, results.json, примеры HTML).
+# Actions → Outlet recon → Run workflow.
+# Результат (report.md, results.json, примеры HTML) коммитится в ветку recon-results
+# и дублируется артефактом recon-out.
 
 on:
   workflow_dispatch:
@@ -10,6 +12,9 @@ on:
         description: "slug изданий через пробел (пусто — все)"
         required: false
         default: ""
+
+permissions:
+  contents: write
 
 jobs:
   recon:
@@ -28,3 +33,22 @@ jobs:
           name: recon-out
           path: recon-out
           retention-days: 14
+      - name: Commit results to branch recon-results
+        if: always()
+        run: |
+          set -e
+          mkdir /tmp/results && cp -r recon-out/. /tmp/results/
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git fetch origin recon-results || true
+          if git rev-parse --verify origin/recon-results >/dev/null 2>&1; then
+            git switch -c recon-results origin/recon-results
+          else
+            git switch --orphan recon-results
+          fi
+          git rm -rq --ignore-unmatch . || true
+          rm -rf ./*
+          cp -r /tmp/results/. .
+          git add -A
+          git commit -qm "Разведка изданий: прогон ${{ github.run_id }}" || echo "nothing to commit"
+          git push origin recon-results
