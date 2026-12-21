@@ -1,6 +1,6 @@
 Downloading lxml (5.0MiB)
  Downloaded lxml
-Installed 21 packages in 23ms
+Installed 21 packages in 13ms
 /home/runner/work/_temp/setup-uv-cache/environments-v2/recon-91f2a116b569de8a/lib/python3.14/site-packages/urllib3/contrib/socks.py:50: DependencyWarning: SOCKS support in urllib3 requires the installation of optional dependencies: specifically, PySocks.  For more information, see https://urllib3.readthedocs.io/en/latest/advanced-usage.html#socks-proxies
   warnings.warn(
 meduza     RSS, всё хорошо           rss      2026-12-20 ['автор у всех материалов один и тот же («Meduza») — это название издания, а не автор']
@@ -9,3 +9,5 @@ euronews   RSS, всё хорошо           rss      2026-12-20 []
 svtv       издание не обновляется    rss      2026-11-10 ['в ленте только 0.0% материалов с главной — лента может быть неполной']
 fontanka   RSS, всё хорошо           rss      2026-12-20 []
 doxa       нужны селекторы           list     2026-12-18 ['автор у всех материалов один и тот же («DOXA team») — это название издания, а не автор', 'у 13 из 14 материалов текст начинается одинаково: «Если вы находитесь в России или планируете в нее возвращатьс…» — это служебная плашка, её нужно вырезать до построения лида']
+vedomosti  RSS, всё хорошо           rss      2026-12-21 ['в ленте только 2.0% материалов с главной — лента может быть неполной']
+kommersant RSS, всё хорошо           rss      2026-12-21 ['в ленте только 3.6% материалов с главной — лента может быть неполной']
