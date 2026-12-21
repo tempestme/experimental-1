@@ -12,6 +12,8 @@ dependencies = [
     "alembic>=1.14",
     "pgvector>=0.3",
     "procrastinate>=3.0",
+    "sqladmin[i18n]>=0.34.0",
+    "itsdangerous>=2.2.0",
 ]
 
 [dependency-groups]

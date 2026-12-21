@@ -23,6 +23,13 @@ install: ## Установить зависимости
 migrate: ## Применить миграции базы
 	$(UV) alembic upgrade head
 
+seed: ## Добавить издания, ленты и настройки (только недостающее)
+	$(UV) python -m app.seed
+
+reset: ## Пересоздать ЛОКАЛЬНУЮ базу с нуля: откат, миграции, seed
+	@case "$$DATABASE_URL" in *supabase*) echo "reset запрещён для Supabase"; exit 1;; esac
+	cd $(BACKEND) && export PYTHONPATH=. && uv run alembic downgrade base && uv run alembic upgrade head && uv run python -m app.seed
+
 api: ## Запустить API с автоперезагрузкой
 	$(UV) uvicorn app.main:app --reload --port 8000
 
@@ -41,4 +48,4 @@ fmt: ## Отформатировать код
 
 check: lint test ## lint + test
 
-.PHONY: help up down logs install migrate api worker test lint fmt check
+.PHONY: help up down logs install migrate seed reset api worker test lint fmt check

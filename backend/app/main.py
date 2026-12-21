@@ -1,15 +1,22 @@
 from typing import Annotated
 
 from fastapi import Depends, FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_session
+from app.admin import setup_admin
+from app.db.session import engine, get_session
 
 app = FastAPI(title="News backend")
+setup_admin(app, engine)
 
 Session = Annotated[AsyncSession, Depends(get_session)]
+
+
+@app.get("/", include_in_schema=False)
+async def root() -> RedirectResponse:
+    return RedirectResponse("/admin/ingest")
 
 
 @app.get("/health")

@@ -1,0 +1,65 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="col-12 mb-3">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Сбор по расписанию</h3>
+    </div>
+    <div class="card-body">
+      <form method="post" class="d-flex align-items-center gap-3 flex-wrap">
+        <label class="form-check form-switch m-0">
+          <input class="form-check-input" type="checkbox" name="schedule_enabled" id="schedule_enabled"
+                 {% if enabled %}checked{% endif %} onchange="this.form.submit()">
+          <span class="form-check-label fs-3">
+            {% if enabled %}<strong class="text-success">Включён</strong>{% else %}<strong class="text-secondary">Выключен</strong>{% endif %}
+          </span>
+        </label>
+        <noscript><button class="btn btn-primary" type="submit">Сохранить</button></noscript>
+      </form>
+      <p class="text-secondary mt-3 mb-0">
+        {% if enabled %}
+          Ленты в режиме «Авто» собираются по своему интервалу: сейчас таких {{ auto_count }}.
+        {% else %}
+          Ни одна лента не собирается сама. Ленты в режиме «Авто» ({{ auto_count }}) начнут собираться, когда вы включите расписание.
+        {% endif %}
+        Режим и интервал каждой ленты меняются в её настройках.
+      </p>
+      {% if updated_at %}<p class="text-secondary small mb-0">Изменено: {{ updated_at.strftime("%d.%m.%Y %H:%M") }} UTC</p>{% endif %}
+      <div class="alert alert-warning mt-3 mb-0">
+        Сам сбор ещё не подключён (этап 1, задачи 4–5). Выключатель и режимы лент уже сохраняются и будут
+        учитываться, как только появится сбор. Оригиналов в базе: {{ articles }}.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="col-12">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Ленты</h3></div>
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table">
+        <thead>
+          <tr><th>Издание</th><th>Лента</th><th>Режим</th><th>Интервал</th><th>Последний успешный сбор</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for f in feeds %}
+          <tr>
+            <td>{{ f.outlet }}{% if not f.outlet_active %} <span class="badge bg-secondary-lt">издание выключено</span>{% endif %}</td>
+            <td>{{ f.name }}</td>
+            <td>
+              {% if f.auto %}<span class="badge bg-green-lt">{{ f.mode }}</span>{% else %}<span class="badge bg-secondary-lt">{{ f.mode }}</span>{% endif %}
+            </td>
+            <td>каждые {{ f.poll_minutes }} мин</td>
+            <td>
+              {% if f.last_success %}{{ f.last_success.strftime("%d.%m %H:%M") }}{% else %}—{% endif %}
+              {% if f.last_error %}<div class="text-danger small">{{ f.last_error[:120] }}</div>{% endif %}
+            </td>
+            <td><a href="{{ f.edit_url }}" class="btn btn-sm">Изменить</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

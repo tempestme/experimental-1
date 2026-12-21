@@ -1,0 +1,27 @@
+name: Migrate Supabase
+
+# Применить миграции и seed к рабочей базе (Supabase).
+# Нужен секрет репозитория DATABASE_URL (Settings → Secrets and variables → Actions):
+# строка Session pooler, порт 5432. Запуск: Actions → Migrate Supabase → Run workflow.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --no-dev
+      - name: Check secret
+        run: test -n "$DATABASE_URL" || (echo "Секрет DATABASE_URL не задан" && exit 1)
+      - name: Migrations
+        run: uv run --no-sync alembic upgrade head
+      - name: Seed (добавляет только недостающее)
+        run: PYTHONPATH=. uv run --no-sync python -m app.seed

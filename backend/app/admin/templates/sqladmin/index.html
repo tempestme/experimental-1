@@ -1,0 +1,6 @@
+{# Главная админки — сразу на страницу «Сбор». #}
+{% extends "sqladmin/layout.html" %}
+{% block head_tail %}<meta http-equiv="refresh" content="0; url={{ admin.base_url }}/ingest">{% endblock %}
+{% block content %}
+<p><a href="{{ admin.base_url }}/ingest">Перейти к странице «Сбор»</a></p>
+{% endblock %}

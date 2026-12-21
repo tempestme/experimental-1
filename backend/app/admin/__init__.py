@@ -1,0 +1,277 @@
+"""Админка на SQLAdmin: /admin.
+
+Этап 1, минимальная версия: издания, ленты (режим и интервал), оригиналы и журнал сборов
+только для чтения, страница «Сбор» с общим выключателем сбора по расписанию.
+"""
+
+import hmac
+from pathlib import Path
+
+from fastapi import FastAPI
+from sqladmin import Admin, BaseView, ModelView, expose
+from sqladmin.authentication import AuthenticationBackend
+from sqladmin.i18n import I18nConfig
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
+from starlette.requests import Request
+from starlette.responses import RedirectResponse, Response
+from wtforms import SelectField
+from wtforms.validators import NumberRange
+
+from app.config import get_settings
+from app.db.models import SCHEDULE_ENABLED, Article, Feed, FeedRun, Outlet, Setting
+
+TEMPLATES = Path(__file__).parent / "templates"
+
+MODE_LABELS = {"auto": "Авто", "manual": "Вручную"}
+KIND_LABELS = {"rss": "RSS", "sitemap": "Карта сайта", "html_list": "Страница-список"}
+STATUS_LABELS = {
+    "discovered": "Найден",
+    "fetched": "Загружен",
+    "extracted": "Извлечён",
+    "failed": "Ошибка",
+    "skipped": "Пропущен",
+}
+
+
+class PasswordAuth(AuthenticationBackend):
+    """Один пользователь из переменных окружения ADMIN_USERNAME / ADMIN_PASSWORD."""
+
+    async def login(self, request: Request) -> bool:
+        s = get_settings()
+        form = await request.form()
+        if not s.admin_password:
+            return False
+        ok = hmac.compare_digest(str(form.get("username", "")), s.admin_username) and (
+            hmac.compare_digest(str(form.get("password", "")), s.admin_password)
+        )
+        if ok:
+            request.session.update({"admin": s.admin_username})
+        return ok
+
+    async def logout(self, request: Request) -> bool:
+        request.session.clear()
+        return True
+
+    async def authenticate(self, request: Request) -> bool:
+        return request.session.get("admin") == get_settings().admin_username
+
+
+def _fmt_dt(model, attr):  # noqa: ANN001
+    value = getattr(model, attr.key if hasattr(attr, "key") else attr)
+    return value.strftime("%d.%m.%Y %H:%M") if value else "—"
+
+
+class OutletAdmin(ModelView, model=Outlet):
+    name = "Издание"
+    name_plural = "Издания"
+    icon = "fa-solid fa-newspaper"
+    column_list = [Outlet.name, Outlet.slug, Outlet.homepage_url, Outlet.is_active]
+    column_labels = {
+        Outlet.name: "Название",
+        Outlet.slug: "Код",
+        Outlet.homepage_url: "Сайт",
+        Outlet.is_active: "Включено",
+        Outlet.notes: "Заметки",
+        Outlet.country: "Страна",
+        Outlet.language: "Язык",
+        Outlet.feeds: "Ленты",
+        Outlet.created_at: "Добавлено",
+    }
+    column_default_sort = [(Outlet.name, False)]
+    form_columns = [Outlet.name, Outlet.slug, Outlet.homepage_url, Outlet.is_active, Outlet.notes]
+    can_delete = False
+
+
+class FeedAdmin(ModelView, model=Feed):
+    name = "Лента"
+    name_plural = "Ленты"
+    icon = "fa-solid fa-rss"
+    column_list = [
+        Feed.name,
+        Feed.kind,
+        Feed.mode,
+        Feed.poll_minutes,
+        Feed.last_success_at,
+    ]
+    column_details_list = [
+        Feed.outlet,
+        Feed.name,
+        Feed.kind,
+        Feed.url,
+        Feed.mode,
+        Feed.poll_minutes,
+        Feed.config,
+        Feed.next_poll_at,
+        Feed.last_polled_at,
+        Feed.last_success_at,
+        Feed.last_error,
+    ]
+    column_labels = {
+        Feed.outlet: "Издание",
+        Feed.name: "Название",
+        Feed.kind: "Тип",
+        Feed.url: "Адрес",
+        Feed.mode: "Режим",
+        Feed.poll_minutes: "Интервал, мин",
+        Feed.config: "Правила",
+        Feed.next_poll_at: "Следующий сбор",
+        Feed.last_polled_at: "Последний сбор",
+        Feed.last_success_at: "Последний успешный",
+        Feed.last_error: "Последняя ошибка",
+    }
+    column_formatters = {
+        Feed.mode: lambda m, a: MODE_LABELS.get(m.mode, m.mode),
+        Feed.kind: lambda m, a: KIND_LABELS.get(m.kind, m.kind),
+        Feed.last_success_at: lambda m, a: _fmt_dt(m, "last_success_at"),
+        Feed.last_error: lambda m, a: (m.last_error or "")[:80] or "—",
+    }
+    column_formatters_detail = {
+        Feed.mode: lambda m, a: MODE_LABELS.get(m.mode, m.mode),
+        Feed.kind: lambda m, a: KIND_LABELS.get(m.kind, m.kind),
+    }
+    column_default_sort = [(Feed.name, False)]
+    # Правила (config) в форме не редактируются: это JSON, его меняем через seed и код.
+    form_columns = [Feed.outlet, Feed.name, Feed.kind, Feed.url, Feed.mode, Feed.poll_minutes]
+    form_overrides = {"mode": SelectField, "kind": SelectField}
+    form_args = {
+        "mode": {"choices": list(MODE_LABELS.items()), "label": "Режим"},
+        "kind": {"choices": list(KIND_LABELS.items()), "label": "Тип"},
+        "poll_minutes": {
+            "validators": [NumberRange(min=5, message="Не чаще раза в 5 минут")],
+            "label": "Интервал, мин",
+        },
+    }
+    can_delete = False
+
+
+class ArticleAdmin(ModelView, model=Article):
+    name = "Оригинал"
+    name_plural = "Оригиналы"
+    icon = "fa-solid fa-file-lines"
+    can_create = can_edit = can_delete = False
+    column_list = [Article.title, Article.outlet, Article.published_at, Article.status]
+    column_details_exclude_list = [Article.feed_id, Article.outlet_id]
+    column_labels = {
+        Article.title: "Заголовок",
+        Article.outlet: "Издание",
+        Article.published_at: "Опубликован",
+        Article.status: "Статус",
+        Article.full_text: "Полный текст",
+        Article.excerpt: "Лид",
+        Article.url: "Ссылка",
+    }
+    column_formatters = {
+        Article.status: lambda m, a: STATUS_LABELS.get(m.status, m.status),
+        Article.published_at: lambda m, a: _fmt_dt(m, "published_at"),
+    }
+    column_searchable_list = [Article.title]
+    column_default_sort = [(Article.discovered_at, True)]
+
+
+class FeedRunAdmin(ModelView, model=FeedRun):
+    name = "Сбор ленты"
+    name_plural = "Журнал сборов"
+    icon = "fa-solid fa-clock-rotate-left"
+    can_create = can_edit = can_delete = False
+    column_list = [
+        FeedRun.started_at,
+        FeedRun.feed,
+        FeedRun.trigger,
+        FeedRun.links_new,
+        FeedRun.fetched_ok,
+        FeedRun.failed,
+        FeedRun.error,
+    ]
+    column_labels = {
+        FeedRun.started_at: "Начало",
+        FeedRun.feed: "Лента",
+        FeedRun.trigger: "Запуск",
+        FeedRun.links_new: "Новых",
+        FeedRun.fetched_ok: "Загружено",
+        FeedRun.failed: "Ошибок",
+        FeedRun.error: "Ошибка",
+    }
+    column_formatters = {
+        FeedRun.started_at: lambda m, a: _fmt_dt(m, "started_at"),
+        FeedRun.trigger: lambda m, a: {"schedule": "По расписанию", "manual": "Кнопка"}.get(
+            m.trigger, m.trigger
+        ),
+    }
+    column_default_sort = [(FeedRun.started_at, True)]
+
+
+class IngestView(BaseView):
+    """Страница «Сбор»: общий выключатель сбора по расписанию и сводка по лентам."""
+
+    name = "Сбор"
+    icon = "fa-solid fa-power-off"
+    session_maker: async_sessionmaker
+
+    @expose("/ingest", methods=["GET", "POST"])
+    async def ingest(self, request: Request) -> Response:
+        async with self.session_maker() as session:
+            if request.method == "POST":
+                form = await request.form()
+                enabled = form.get("schedule_enabled") == "on"
+                setting = await session.get(Setting, SCHEDULE_ENABLED)
+                if setting is None:
+                    session.add(Setting(key=SCHEDULE_ENABLED, value=enabled))
+                else:
+                    setting.value = enabled
+                await session.commit()
+                return RedirectResponse(str(request.url), status_code=303)
+
+            setting = await session.get(Setting, SCHEDULE_ENABLED)
+            enabled = bool(setting.value) if setting else False
+            rows = (
+                await session.execute(
+                    select(Feed, Outlet)
+                    .join(Outlet)
+                    .order_by(Feed.mode, Outlet.name)  # «auto» раньше «manual»
+                )
+            ).all()
+            articles = await session.scalar(select(func.count()).select_from(Article))
+
+        feeds = [
+            {
+                "name": feed.name,
+                "outlet": outlet.name,
+                "outlet_active": outlet.is_active,
+                "mode": MODE_LABELS.get(feed.mode, feed.mode),
+                "auto": feed.mode == "auto",
+                "poll_minutes": feed.poll_minutes,
+                "last_success": feed.last_success_at,
+                "last_error": feed.last_error,
+                "edit_url": request.url_for("admin:edit", identity="feed", pk=str(feed.id)),
+            }
+            for feed, outlet in rows
+        ]
+        return await self.templates.TemplateResponse(
+            request,
+            "ingest.html",
+            {
+                "enabled": enabled,
+                "updated_at": setting.updated_at if setting else None,
+                "feeds": feeds,
+                "auto_count": sum(1 for f in feeds if f["auto"] and f["outlet_active"]),
+                "articles": articles,
+            },
+        )
+
+
+def setup_admin(app: FastAPI, engine: AsyncEngine) -> Admin:
+    s = get_settings()
+    admin = Admin(
+        app,
+        engine,
+        title="Сюжеты — админка",
+        authentication_backend=PasswordAuth(secret_key=s.admin_secret_key),
+        templates_dir=str(TEMPLATES),
+        i18n_config=I18nConfig(default_locale="ru"),
+    )
+    IngestView.session_maker = async_sessionmaker(engine, expire_on_commit=False)
+    admin.add_view(IngestView)
+    for view in (OutletAdmin, FeedAdmin, ArticleAdmin, FeedRunAdmin):
+        admin.add_view(view)
+    return admin
