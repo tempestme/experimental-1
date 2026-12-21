@@ -97,6 +97,13 @@ SUSPECT_TITLE = [
     r"гороскоп",
 ]
 
+# Признаки платного доступа: в конце текста или в разметке страницы.
+PAYWALL_RX = re.compile(
+    r"оформите подписку|чтобы продолжить чтение|доступно (только )?подписчикам|"
+    r"полный текст доступен|paywall|isAccessibleForFree\"?\s*:\s*\"?false",
+    re.IGNORECASE,
+)
+
 RU_MONTHS = {
     "янв": 1, "фев": 2, "мар": 3, "апр": 4, "мая": 5, "май": 5, "июн": 6,
     "июл": 7, "авг": 8, "сен": 9, "окт": 10, "ноя": 11, "дек": 12,
@@ -169,6 +176,29 @@ OUTLETS = [
         sitemaps=["https://doxa.team/sitemap.xml"],
         list_pages=["https://doxa.team/news"],
     ),
+    Outlet(
+        "vedomosti",
+        "Ведомости",
+        "https://www.vedomosti.ru/",
+        r"vedomosti\.ru/[a-z_]+/[a-z_]+/\d{4}/\d{2}/\d{2}/\d+",
+        feeds=[
+            "https://www.vedomosti.ru/rss/news.xml",
+            "https://www.vedomosti.ru/rss/news",
+            "https://www.vedomosti.ru/rss/articles",
+        ],
+        list_pages=["https://www.vedomosti.ru/newsline"],
+    ),
+    Outlet(
+        "kommersant",
+        "Коммерсантъ",
+        "https://www.kommersant.ru/",
+        r"kommersant\.ru/doc/\d+",
+        feeds=[
+            "https://www.kommersant.ru/RSS/news.xml",
+            "https://www.kommersant.ru/RSS/main.xml",
+        ],
+        list_pages=["https://www.kommersant.ru/lenta"],
+    ),
 ]
 
 
@@ -190,6 +220,8 @@ class ArticleCheck:
     title: str = ""
     text_len: int = 0
     text_head: str = ""
+    text_tail: str = ""
+    paywall: bool = False
     date: str = ""
     author: str = ""
     html_len: int = 0
@@ -589,7 +621,10 @@ async def check_article(link: Link, f: Fetcher, samples: Path | None) -> Article
         text = (d.get("text") or "").strip()
         chk.title = (d.get("title") or link.title or "").strip()
         chk.text_len = len(text)
-        chk.text_head = " ".join(text.split())[:200]
+        flat = " ".join(text.split())
+        chk.text_head = flat[:200]
+        chk.text_tail = flat[-200:]
+        chk.paywall = bool(PAYWALL_RX.search(flat[-400:]) or PAYWALL_RX.search(page[-30000:]))
         chk.date = d.get("date") or ""
         chk.author = d.get("author") or ""
     else:
@@ -628,12 +663,18 @@ def summarize(res: OutletResult, today: date) -> None:
         "median_text_len": int(statistics.median(lens)) if lens else 0,
         "feed_full_text_pct": pct(sum(1 for a in res.articles if a.feed_text_len >= 1500), total),
         "js_suspect": sum(1 for a in ok if a.looks_js),
+        "paywall_pct": pct(sum(1 for a in ok if a.paywall), len(ok)),
         "statuses": dict(Counter(str(a.status) for a in res.articles)),
     }
     if len(authors) == 1 and len(ok) >= 5:
         res.warnings.append(
             f"автор у всех материалов один и тот же («{next(iter(authors))}») — "
             "это название издания, а не автор"
+        )
+    if s_paywall := res.stats["paywall_pct"]:
+        res.warnings.append(
+            f"у {s_paywall}% материалов есть признаки платного доступа — текст может быть "
+            "обрезан; проверить конец текста (text_tail в results.json)"
         )
     if res.method == "rss" and res.homepage_links and res.homepage_in_method_pct < 50:
         res.warnings.append(

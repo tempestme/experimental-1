@@ -253,6 +253,12 @@ async def test_boilerplate_and_pinned_items(tmp_path):
     assert r.stats["repeated_text_start"]["articles"] == 4
 
 
+def test_paywall_marker_detected():
+    assert recon.PAYWALL_RX.search("Чтобы продолжить чтение, оформите подписку")
+    assert recon.PAYWALL_RX.search('"isAccessibleForFree": false')
+    assert not recon.PAYWALL_RX.search("Обычный текст материала про подписание договора")
+
+
 def test_parse_day_formats():
     assert recon.parse_day("Sun, 20 Dec 2026 10:00:00 +0000") == "2026-12-20"
     assert recon.parse_day("Вт, 10 Ноя 2026 12:00:00") == "2026-11-10"
