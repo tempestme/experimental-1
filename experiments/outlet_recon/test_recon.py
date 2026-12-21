@@ -138,6 +138,25 @@ def handler(request: httpx.Request) -> httpx.Response:
         if path == "/":
             return httpx.Response(200, text=homepage(FRESH))
         return httpx.Response(200, text=SPA)
+    # 8. Издание перестало публиковаться: и лента, и главная — месячной давности.
+    if host == "dead.test":
+        old = [f"/news/2026-11-10-old-{i}" for i in range(5)]
+        if path == "/feed":
+            return httpx.Response(200, text=rss(base, old, pub="Вт, 10 Ноя 2026 12:00:00"))
+        return httpx.Response(200, text=homepage(old))
+    # 9. В начале каждого текста одинаковая служебная плашка; в списке закреплён старый материал.
+    if host == "banner.test":
+        if path == "/":
+            pinned = ["/b/2025-09-30-pinned", *[f"/b/2026-12-{d}-fresh" for d in (18, 19, 20)]]
+            return httpx.Response(200, text=homepage(pinned))
+        if path.startswith("/b/"):
+            banner = (
+                "<p>Если вы находитесь в России, вам нельзя репостить этот материал "
+                "без пометки, это служебное предупреждение редакции.</p>"
+            )
+            body = article_html(f"Материал {path}").replace("<h1>", banner + "<h1>", 1)
+            body = body.replace("<h1>", "<div>", 1).replace("</h1>", "</div>", 1)
+            return httpx.Response(200, text=body)
     return httpx.Response(404)
 
 
@@ -219,12 +238,30 @@ async def test_sitemap_without_articles_is_skipped(tmp_path):
     assert all("/news/" in a.url for a in r.articles)
 
 
+async def test_inactive_outlet(tmp_path):
+    r = await run(outlet("dead", feeds=["https://dead.test/feed"]), tmp_path)
+    assert r.method == "rss" and not r.rejected_feed
+    assert r.verdict == "издание не обновляется", (r.verdict, r.verdict_reason)
+
+
+async def test_boilerplate_and_pinned_items(tmp_path):
+    r = await run(outlet("banner", pattern=r"/b/"), tmp_path)
+    assert r.method == "list"
+    assert r.articles[0].url.endswith("2026-12-20-fresh")  # закреплённый старый — в конце
+    assert r.articles[-1].url.endswith("2025-09-30-pinned")
+    assert r.verdict == "нужны селекторы", (r.verdict, r.warnings)
+    assert r.stats["repeated_text_start"]["articles"] == 4
+
+
 def test_parse_day_formats():
     assert recon.parse_day("Sun, 20 Dec 2026 10:00:00 +0000") == "2026-12-20"
     assert recon.parse_day("Вт, 10 Ноя 2026 12:00:00") == "2026-11-10"
     assert recon.parse_day("2026-12-01T10:00:00+03:00") == "2026-12-01"
     assert recon.parse_day("https://x.ru/2026/12/05/1") == "2026-12-05"
     assert recon.parse_day("нет даты") == ""
+    # id в адресе Дождя не должен читаться как дата
+    assert recon.parse_day("https://tvrain.tv/teleshow/x/news-201226-18-579707") == ""
+    assert recon.parse_day("https://x.ru/news/2026-13-45-slug") == ""
 
 
 def test_canonical_strips_tracking():

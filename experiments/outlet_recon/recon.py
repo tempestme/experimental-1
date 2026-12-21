@@ -209,6 +209,7 @@ class OutletResult:
     homepage_status: int | str = ""
     homepage_links: int = 0
     homepage_fresh: int = 0  # ссылок с главной с датой не старше FRESH_DAYS
+    homepage_newest: str = ""  # самая свежая дата среди ссылок с главной (по адресам)
     discovery: list[dict] = field(default_factory=list)  # всё, что пробовали
     method: str = ""  # rss | sitemap | list | none
     method_url: str = ""
@@ -244,19 +245,28 @@ def parse_day(text: str) -> str:
     """Дата из строки любого вида → YYYY-MM-DD (или пустая строка)."""
     if not text:
         return ""
-    m = re.search(r"(\d{4})-(\d{2})-(\d{2})", text)
-    if m:
-        return m.group(0)
-    m = re.search(r"(\d{4})/(\d{2})/(\d{2})", text)
-    if m:
-        return "-".join(m.groups())
+
+    def make(y: str, mo: int | str, d: str) -> str:
+        try:
+            return date(int(y), int(mo), int(d)).isoformat()
+        except ValueError:
+            return ""
+
+    # Только правдоподобные годы 2000–2099 и не внутри длинных чисел (id в адресах).
+    for rx in (
+        r"(?<!\d)(20\d{2})-(\d{2})-(\d{2})(?!\d)",
+        r"(?<!\d)(20\d{2})/(\d{2})/(\d{2})(?!\d)",
+    ):
+        for m in re.finditer(rx, text):
+            if day := make(*m.groups()):
+                return day
     try:  # RFC 822: «Sun, 20 Dec 2026 10:00:00 +0000»
         return parsedate_to_datetime(text).date().isoformat()
     except (TypeError, ValueError, IndexError):
         pass
-    m = re.search(r"(\d{1,2})\s+([А-Яа-яё]{3})[а-яё]*\.?\s+(\d{4})", text)
+    m = re.search(r"(\d{1,2})\s+([А-Яа-яё]{3})[а-яё]*\.?\s+(20\d{2})", text)
     if m and m.group(2).lower() in RU_MONTHS:
-        return date(int(m.group(3)), RU_MONTHS[m.group(2).lower()], int(m.group(1))).isoformat()
+        return make(m.group(3), RU_MONTHS[m.group(2).lower()], m.group(1))
     return ""
 
 
@@ -424,6 +434,7 @@ async def discover(outlet: Outlet, f: Fetcher, res: OutletResult, today: date) -
     res.homepage_fresh = sum(
         1 for link in hp_links if link.day and days_old(link.day, today) <= FRESH_DAYS
     )
+    res.homepage_newest = freshness(hp_links)[0]
 
     def overlap(links: list[Link]) -> float:
         if not hp_urls:
@@ -452,11 +463,12 @@ async def discover(outlet: Outlet, f: Fetcher, res: OutletResult, today: date) -
     if best:
         newest, oldest = freshness(best[1])
         age = days_old(newest, today)
-        if age is not None and age > STALE_DAYS and res.homepage_fresh:
+        homepage_is_newer = bool(res.homepage_newest) and res.homepage_newest > newest
+        if age is not None and age > STALE_DAYS and homepage_is_newer:
             res.rejected_feed = {"url": best[0], "newest": newest, "age_days": age}
             res.warnings.append(
                 f"лента {best[0]} застряла: самый свежий материал {newest} ({age} дн. назад), "
-                f"а на главной {res.homepage_fresh} материалов за {FRESH_DAYS} дн."
+                f"а на главной есть материалы от {res.homepage_newest}"
             )
         else:
             res.method, res.method_url = "rss", best[0]
@@ -512,7 +524,9 @@ async def discover(outlet: Outlet, f: Fetcher, res: OutletResult, today: date) -
                                   "items": len(links)})  # fmt: skip
         if links:
             res.method, res.method_url = "list", url
-            # На странице-списке порядок — по свежести на сайте; даты есть не всегда.
+            # Закреплённые наверху старые материалы уводим вниз, если в адресах есть даты.
+            if any(link.day for link in links):
+                links = sorted(links, key=lambda link: link.day, reverse=True)
             res.newest, res.oldest = freshness(links)
             res.homepage_in_method_pct = overlap(links)
             return links
@@ -629,6 +643,16 @@ def summarize(res: OutletResult, today: date) -> None:
     if res.method == "list" and not res.newest:
         res.warnings.append("на странице-списке нет дат в адресах — дату берём со страницы")
 
+    heads = Counter(a.text_head[:60] for a in ok if len(a.text_head) >= 60)
+    repeated, repeated_n = heads.most_common(1)[0] if heads else ("", 0)
+    has_boilerplate = repeated_n >= 3 and repeated_n >= 0.4 * len(ok)
+    if has_boilerplate:
+        res.stats["repeated_text_start"] = {"text": repeated, "articles": repeated_n}
+        res.warnings.append(
+            f"у {repeated_n} из {len(ok)} материалов текст начинается одинаково: «{repeated}…» "
+            "— это служебная плашка, её нужно вырезать до построения лида"
+        )
+
     cnt = Counter(s for a in res.articles for s in a.suspect)
     short = Counter(s for a in ok if a.text_len < MIN_TEXT for s in a.suspect)
     res.exclusion_candidates = {
@@ -644,6 +668,12 @@ def summarize(res: OutletResult, today: date) -> None:
     if blocked or (total and s["http_ok_pct"] < 50):
         res.verdict = "недоступно"
         res.verdict_reason = f"главная: {res.homepage_status}; статусы материалов: {s['statuses']}"
+    elif age is not None and age > STALE_DAYS:
+        res.verdict = "издание не обновляется"
+        res.verdict_reason = (
+            f"самый свежий материал и в источнике, и на главной — {res.newest} "
+            f"({age} дн. назад); сбор технически работает ({res.method}: {res.method_url})"
+        )
     elif res.method == "none":
         res.verdict = "лента не найдена"
         res.verdict_reason = (
@@ -655,6 +685,12 @@ def summarize(res: OutletResult, today: date) -> None:
         res.verdict_reason = (
             f"у {s['js_suspect']} из {len(ok)} страниц текст не извлекается, "
             "а разметка похожа на JS-приложение"
+        )
+    elif has_boilerplate:
+        res.verdict = "нужны селекторы"
+        res.verdict_reason = (
+            f"источник {res.method}: {res.method_url}; текст извлекается, но вместе со "
+            "служебной плашкой в начале — нужен селектор или правило вырезания"
         )
     elif s["text_ge_300_pct"] < 80 or s["date_pct"] < 80:
         res.verdict = "нужны селекторы"
@@ -672,8 +708,6 @@ def summarize(res: OutletResult, today: date) -> None:
     else:
         res.verdict = "нужна страница-список"
         res.verdict_reason = f"ссылки со страницы {res.method_url}, извлечение текста хорошее"
-    if age is not None and age > STALE_DAYS and res.verdict not in ("недоступно",):
-        res.warnings.append(f"самый свежий найденный материал {res.newest} ({age} дн. назад)")
 
 
 async def recon_outlet(
