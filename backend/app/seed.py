@@ -1,8 +1,9 @@
 """Начальные данные: 8 изданий, их ленты и настройки по итогам разведки.
 
 Источник правил — docs/research/outlets.md.
-Seed идемпотентный: добавляет только то, чего нет, и никогда не перезаписывает то,
-что уже есть в базе (например, режим ленты, изменённый в админке).
+Seed идемпотентный: добавляет то, чего нет. Из существующего обновляет только правила лент
+(`Feed.config`) — они принадлежат коду. Всё, что меняется в админке (режим, интервал,
+названия, выключатель расписания), seed не трогает.
 
 Запуск: `make seed`.
 """
@@ -111,7 +112,8 @@ OUTLETS: list[dict[str, Any]] = [
                     "article_pattern": r"doxa\.team/news/\d{4}-\d{2}-\d{2}-[^/?#]+$",
                     "sort_by_url_date": True,
                     "strip_paragraphs_starting_with": [
-                        "Если вы находитесь в России или планируете в нее возвращаться"
+                        "Если вы находитесь в России или планируете в нее возвращаться",
+                        "Подробнее о том, что можно и нельзя, читайте в карточках",
                     ],
                     "max_text_chars": 30000,
                     "use_author": False,
@@ -153,7 +155,7 @@ SETTINGS: dict[str, Any] = {SCHEDULE_ENABLED: False}
 
 def seed(session: Session) -> dict[str, int]:
     """Добавляет недостающие издания, ленты и настройки. Возвращает, сколько добавлено."""
-    added = {"outlets": 0, "feeds": 0, "settings": 0}
+    added = {"outlets": 0, "feeds": 0, "settings": 0, "rules_updated": 0}
     for data in OUTLETS:
         outlet = session.scalar(select(Outlet).where(Outlet.slug == data["slug"]))
         if outlet is None:
@@ -167,10 +169,14 @@ def seed(session: Session) -> dict[str, int]:
             session.flush()
             added["outlets"] += 1
         for f in data["feeds"]:
-            exists = session.scalar(
-                select(Feed.id).where(Feed.outlet_id == outlet.id, Feed.url == f["url"])
+            existing = session.scalar(
+                select(Feed).where(Feed.outlet_id == outlet.id, Feed.url == f["url"])
             )
-            if exists is None:
+            if existing is not None:
+                if existing.config != f.get("config", {}):
+                    existing.config = f.get("config", {})
+                    added["rules_updated"] += 1
+            else:
                 session.add(
                     Feed(
                         outlet_id=outlet.id,

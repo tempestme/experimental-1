@@ -34,6 +34,7 @@
 | `make install` | Установить зависимости (uv) |
 | `make migrate` / `make seed` | Применить миграции / добавить недостающие издания и ленты |
 | `make reset` | Пересоздать локальную базу (для Supabase запрещён) |
+| `make ingest FEED=meduza` | Собрать ленту издания без очереди (`FEED=all` — все в режиме «Авто») |
 | `make api` / `make worker` | Запустить API / воркер без Docker |
 | `make test` / `make lint` / `make fmt` / `make check` | Тесты / проверка стиля / форматирование / всё вместе |
 
@@ -47,6 +48,7 @@ backend/
   app/main.py          FastAPI: /health и админка /admin
   app/admin/           админка (SQLAdmin) и её шаблоны
   app/seed.py          начальные данные: 8 изданий и ленты
+  app/ingest/          сбор лент: ссылки, правила, загрузка, извлечение, журнал
   app/config.py        настройки из окружения
   app/db/              движок, базовый класс моделей, models/
   app/workers/app.py   очередь Procrastinate и задачи

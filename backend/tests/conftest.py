@@ -10,7 +10,7 @@ os.environ.setdefault("ADMIN_SECRET_KEY", "test-secret")
 
 from app.config import get_settings  # noqa: E402
 
-TABLES = "article, feed_run, feed, outlet, setting"
+TABLES = "article, feed_run, feed, outlet, setting, procrastinate_jobs"
 
 
 @pytest.fixture

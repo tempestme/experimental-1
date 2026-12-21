@@ -5,13 +5,14 @@
 """
 
 import hmac
+import uuid
 from pathlib import Path
 
 from fastapi import FastAPI
 from sqladmin import Admin, BaseView, ModelView, expose
 from sqladmin.authentication import AuthenticationBackend
 from sqladmin.i18n import I18nConfig
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from starlette.requests import Request
 from starlette.responses import RedirectResponse, Response
@@ -208,7 +209,22 @@ class IngestView(BaseView):
     icon = "fa-solid fa-power-off"
     session_maker: async_sessionmaker
 
-    @expose("/ingest", methods=["GET", "POST"])
+    # Оба маршрута с identity="ingest": иначе SQLAdmin переименует пункт меню. Метод назван так,
+    # чтобы регистрироваться после страницы (по алфавиту) — тогда ссылка меню ведёт на страницу.
+    @expose("/ingest/collect", methods=["POST"], identity="ingest")
+    async def run_collect(self, request: Request) -> Response:
+        """Кнопка «Собрать сейчас»: ставит сбор ленты в очередь воркера."""
+        from app.workers.app import enqueue_collect
+
+        form = await request.form()
+        feed_id = uuid.UUID(str(form["feed_id"]))
+        queued = await enqueue_collect(feed_id, "manual")
+        url = request.url_for("admin:view-ingest").include_query_params(
+            msg="queued" if queued else "already", feed=str(feed_id)
+        )
+        return RedirectResponse(str(url), status_code=303)
+
+    @expose("/ingest", methods=["GET", "POST"], identity="ingest")
     async def ingest(self, request: Request) -> Response:
         async with self.session_maker() as session:
             if request.method == "POST":
@@ -220,7 +236,7 @@ class IngestView(BaseView):
                 else:
                     setting.value = enabled
                 await session.commit()
-                return RedirectResponse(str(request.url), status_code=303)
+                return RedirectResponse(str(request.url_for("admin:view-ingest")), status_code=303)
 
             setting = await session.get(Setting, SCHEDULE_ENABLED)
             enabled = bool(setting.value) if setting else False
@@ -232,6 +248,36 @@ class IngestView(BaseView):
                 )
             ).all()
             articles = await session.scalar(select(func.count()).select_from(Article))
+            # Последний сбор каждой ленты.
+            last_runs = {
+                run.feed_id: run
+                for run in (
+                    await session.scalars(
+                        select(FeedRun)
+                        .distinct(FeedRun.feed_id)
+                        .order_by(FeedRun.feed_id, FeedRun.started_at.desc())
+                    )
+                ).all()
+            }
+            # Задачи сбора, которые ждут или выполняются прямо сейчас.
+            pending = set(
+                (
+                    await session.scalars(
+                        text(
+                            "SELECT args->>'feed_id' FROM procrastinate_jobs "
+                            "WHERE task_name = 'collect_feed' AND status IN ('todo', 'doing')"
+                        )
+                    )
+                ).all()
+            )
+            worker_alive = bool(
+                await session.scalar(
+                    text(
+                        "SELECT count(*) FROM procrastinate_workers "
+                        "WHERE last_heartbeat > now() - interval '1 minute'"
+                    )
+                )
+            )
 
         feeds = [
             {
@@ -244,9 +290,23 @@ class IngestView(BaseView):
                 "last_success": feed.last_success_at,
                 "last_error": feed.last_error,
                 "edit_url": request.url_for("admin:edit", identity="feed", pk=str(feed.id)),
+                "id": str(feed.id),
+                "pending": str(feed.id) in pending,
+                "last_run": last_runs.get(feed.id),
             }
             for feed, outlet in rows
         ]
+        by_id = {f["id"]: f for f in feeds}
+        message = None
+        msg, fid = request.query_params.get("msg"), request.query_params.get("feed")
+        # Сообщение показываем, пока сбор ещё в очереди; после него результат виден в таблице.
+        if msg and fid in by_id and by_id[fid]["pending"]:
+            name = by_id[fid]["name"]
+            message = (
+                f"Сбор «{name}» поставлен в очередь."
+                if msg == "queued"
+                else f"Сбор «{name}» уже в очереди."
+            )
         return await self.templates.TemplateResponse(
             request,
             "ingest.html",
@@ -256,6 +316,8 @@ class IngestView(BaseView):
                 "feeds": feeds,
                 "auto_count": sum(1 for f in feeds if f["auto"] and f["outlet_active"]),
                 "articles": articles,
+                "worker_alive": worker_alive,
+                "message": message,
             },
         )
 

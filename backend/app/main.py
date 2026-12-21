@@ -1,3 +1,8 @@
+import asyncio
+import contextlib
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Depends, FastAPI
@@ -6,9 +11,29 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.admin import setup_admin
+from app.config import get_settings
 from app.db.session import engine, get_session
+from app.workers.app import queue
 
-app = FastAPI(title="News backend")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Если WORKER_IN_API — воркер фоновых задач работает внутри API."""
+    worker = None
+    if get_settings().worker_in_api:
+        await queue.connector.open_async()
+        worker = asyncio.create_task(queue.run_worker_async(install_signal_handlers=False))
+    yield
+    if worker:
+        worker.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await worker
+    await queue.connector.close_async()
+
+
+app = FastAPI(title="News backend", lifespan=lifespan)
 setup_admin(app, engine)
 
 Session = Annotated[AsyncSession, Depends(get_session)]

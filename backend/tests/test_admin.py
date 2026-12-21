@@ -80,3 +80,28 @@ async def test_feed_mode_and_interval_are_saved_from_form(db):
     db.expire_all()
     feed = db.get(Feed, feed.id)
     assert (feed.mode, feed.poll_minutes) == ("manual", 45)
+
+
+async def test_collect_button_enqueues_one_job_per_feed(db):
+    from sqlalchemy import select, text
+
+    from app.db.models import Feed, Outlet
+
+    seed(db)
+    feed = db.scalar(select(Feed).join(Outlet).where(Outlet.slug == "kommersant"))
+    async with client() as c:
+        await login(c)
+        r = await c.post("/admin/ingest/collect", data={"feed_id": str(feed.id)})
+        assert r.status_code == 303 and "msg=queued" in r.headers["location"]
+        r = await c.post("/admin/ingest/collect", data={"feed_id": str(feed.id)})
+        assert "msg=already" in r.headers["location"]
+        page = (await c.get(r.headers["location"])).text
+    assert "уже в очереди" in page and "в очереди / идёт" in page
+    assert "Коммерсантъ — новости" in page and "Коммерсантъ — Коммерсантъ" not in page
+    assert "Воркер не запущен" in page  # в тестах воркера нет
+    jobs = db.execute(
+        text(
+            "SELECT args->>'feed_id', status FROM procrastinate_jobs WHERE task_name='collect_feed'"
+        )
+    ).all()
+    assert jobs == [(str(feed.id), "todo")]

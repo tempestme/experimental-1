@@ -1,12 +1,24 @@
 {% extends "sqladmin/layout.html" %}
 {% block content %}
+{% if message %}
+<div class="col-12 mb-3"><div class="alert alert-info mb-0">{{ message }} Обновите страницу через минуту, чтобы увидеть результат.</div></div>
+{% endif %}
+{% if not worker_alive %}
+<div class="col-12 mb-3">
+  <div class="alert alert-danger mb-0">
+    <strong>Воркер не запущен.</strong> Сборы ставятся в очередь, но не выполняются.
+    Локально он запускается вместе с API (<code>make api</code>), отдельно — <code>make worker</code>.
+  </div>
+</div>
+{% endif %}
+
 <div class="col-12 mb-3">
   <div class="card">
     <div class="card-header">
       <h3 class="card-title">Сбор по расписанию</h3>
     </div>
     <div class="card-body">
-      <form method="post" class="d-flex align-items-center gap-3 flex-wrap">
+      <form method="post" action="{{ url_for('admin:view-ingest') }}" class="d-flex align-items-center gap-3 flex-wrap">
         <label class="form-check form-switch m-0">
           <input class="form-check-input" type="checkbox" name="schedule_enabled" id="schedule_enabled"
                  {% if enabled %}checked{% endif %} onchange="this.form.submit()">
@@ -22,12 +34,12 @@
         {% else %}
           Ни одна лента не собирается сама. Ленты в режиме «Авто» ({{ auto_count }}) начнут собираться, когда вы включите расписание.
         {% endif %}
-        Режим и интервал каждой ленты меняются в её настройках.
+        Режим и интервал каждой ленты меняются в её настройках. Кнопка «Собрать сейчас» работает в любом режиме.
       </p>
       {% if updated_at %}<p class="text-secondary small mb-0">Изменено: {{ updated_at.strftime("%d.%m.%Y %H:%M") }} UTC</p>{% endif %}
       <div class="alert alert-warning mt-3 mb-0">
-        Сам сбор ещё не подключён (этап 1, задачи 4–5). Выключатель и режимы лент уже сохраняются и будут
-        учитываться, как только появится сбор. Оригиналов в базе: {{ articles }}.
+        Сбор по расписанию ещё не подключён (задача 5): выключатель уже сохраняется. Пока ленты собираются
+        только кнопкой. Оригиналов в базе: {{ articles }}.
       </div>
     </div>
   </div>
@@ -39,22 +51,41 @@
     <div class="table-responsive">
       <table class="table table-vcenter card-table">
         <thead>
-          <tr><th>Издание</th><th>Лента</th><th>Режим</th><th>Интервал</th><th>Последний успешный сбор</th><th></th></tr>
+          <tr><th>Издание</th><th>Режим</th><th>Интервал</th><th>Последний сбор</th><th></th></tr>
         </thead>
         <tbody>
           {% for f in feeds %}
           <tr>
-            <td>{{ f.outlet }}{% if not f.outlet_active %} <span class="badge bg-secondary-lt">издание выключено</span>{% endif %}</td>
-            <td>{{ f.name }}</td>
+            <td>
+              <div>{{ f.outlet }}{% if not f.outlet_active %} <span class="badge bg-secondary-lt">издание выключено</span>{% endif %}</div>
+              <div class="text-secondary small">{{ f.name }}</div>
+            </td>
             <td>
               {% if f.auto %}<span class="badge bg-green-lt">{{ f.mode }}</span>{% else %}<span class="badge bg-secondary-lt">{{ f.mode }}</span>{% endif %}
             </td>
-            <td>каждые {{ f.poll_minutes }} мин</td>
+            <td>{{ f.poll_minutes }} мин</td>
             <td>
-              {% if f.last_success %}{{ f.last_success.strftime("%d.%m %H:%M") }}{% else %}—{% endif %}
-              {% if f.last_error %}<div class="text-danger small">{{ f.last_error[:120] }}</div>{% endif %}
+              {% set r = f.last_run %}
+              {% if f.pending %}
+                <span class="badge bg-blue-lt">в очереди / идёт</span>
+              {% elif r %}
+                <div class="small">{{ r.started_at.strftime("%d.%m %H:%M") }} UTC</div>
+                {% if r.error %}
+                  <div class="text-danger small">{{ r.error[:120] }}</div>
+                {% elif not r.finished_at %}
+                  <div class="text-secondary small">идёт…</div>
+                {% else %}
+                  <div class="text-secondary small">новых {{ r.links_new }} · загружено {{ r.fetched_ok }} · пропущено {{ r.skipped }}{% if r.failed %} · <span class="text-danger">ошибок {{ r.failed }}</span>{% endif %}</div>
+                {% endif %}
+              {% else %}—{% endif %}
             </td>
-            <td><a href="{{ f.edit_url }}" class="btn btn-sm">Изменить</a></td>
+            <td class="text-end text-nowrap">
+              <form method="post" action="{{ url_for('admin:view-ingest') }}/collect" class="d-inline">
+                <input type="hidden" name="feed_id" value="{{ f.id }}">
+                <button class="btn btn-sm btn-primary" type="submit" {% if f.pending or not f.outlet_active %}disabled{% endif %}>Собрать сейчас</button>
+              </form>
+              <a href="{{ f.edit_url }}" class="btn btn-sm">Изменить</a>
+            </td>
           </tr>
           {% endfor %}
         </tbody>
