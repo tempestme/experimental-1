@@ -1,0 +1,30 @@
+name: Outlet recon
+
+# Ручной запуск разведки изданий (этап 1, задача 2).
+# Actions → Outlet recon → Run workflow. Результат — артефакт recon-out (report.md, results.json, примеры HTML).
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "slug изданий через пробел (пусто — все)"
+        required: false
+        default: ""
+
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Run recon
+        run: |
+          ONLY="${{ github.event.inputs.only }}"
+          uv run --script experiments/outlet_recon/recon.py --out recon-out ${ONLY:+--only $ONLY}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recon-out
+          path: recon-out
+          retention-days: 14

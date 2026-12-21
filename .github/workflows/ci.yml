@@ -46,3 +46,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build image
         run: docker build -t news-backend ./backend
+
+  experiments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Lint
+        run: uvx ruff check --line-length 100 experiments
+      - name: Outlet recon offline tests
+        run: uv run --script experiments/outlet_recon/test_recon.py
