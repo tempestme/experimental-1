@@ -1,0 +1,30 @@
+Downloading lxml (5.0MiB)
+ Downloaded lxml
+Installed 21 packages in 69ms
+/home/runner/work/_temp/setup-uv-cache/environments-v2/recon-91f2a116b569de8a/lib/python3.14/site-packages/urllib3/contrib/socks.py:50: DependencyWarning: SOCKS support in urllib3 requires the installation of optional dependencies: specifically, PySocks.  For more information, see https://urllib3.readthedocs.io/en/latest/advanced-usage.html#socks-proxies
+  warnings.warn(
+[tvrain] Traceback (most recent call last):
+  File "/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py", line 692, in recon_outlet
+    links = await discover(outlet, f, res, today)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py", line 424, in discover
+    res.homepage_fresh = sum(
+                         ~~~^
+        1 for link in hp_links if link.day and days_old(link.day, today) <= FRESH_DAYS
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py", line 425, in <genexpr>
+    1 for link in hp_links if link.day and days_old(link.day, today) <= FRESH_DAYS
+                                           ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/experimental-1/experimental-1/experiments/outlet_recon/recon.py", line 264, in days_old
+    return (today - date.fromisoformat(day)).days if day else None
+                    ~~~~~~~~~~~~~~~~~~^^^^^
+ValueError: month must be in 1..12, not 18
+
+meduza     RSS, всё хорошо           rss      2026-12-20 ['автор у всех материалов один и тот же («Meduza») — это название издания, а не автор']
+tvrain     ошибка разведки                     []
+euronews   RSS, всё хорошо           rss      2026-12-20 []
+svtv       RSS, всё хорошо           rss      2026-11-10 ['в ленте только 0.0% материалов с главной — лента может быть неполной', 'самый свежий найденный материал 2026-11-10 (41 дн. назад)']
+fontanka   RSS, всё хорошо           rss      2026-12-20 []
+doxa       нужна страница-список     list     2026-12-18 ['автор у всех материалов один и тот же («DOXA team») — это название издания, а не автор']
