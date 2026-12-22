@@ -224,6 +224,19 @@ class IngestView(BaseView):
         )
         return RedirectResponse(str(url), status_code=303)
 
+    @expose("/ingest/reextract", methods=["POST"], identity="ingest")
+    async def run_reextract(self, request: Request) -> Response:
+        """Кнопка «Переизвлечь»: заново разобрать сохранённый HTML по текущим правилам ленты."""
+        from app.workers.app import enqueue_reextract
+
+        form = await request.form()
+        feed_id = uuid.UUID(str(form["feed_id"]))
+        queued = await enqueue_reextract(feed_id)
+        url = request.url_for("admin:view-ingest").include_query_params(
+            msg="reextract" if queued else "already", feed=str(feed_id)
+        )
+        return RedirectResponse(str(url), status_code=303)
+
     @expose("/ingest", methods=["GET", "POST"], identity="ingest")
     async def ingest(self, request: Request) -> Response:
         async with self.session_maker() as session:
@@ -265,7 +278,8 @@ class IngestView(BaseView):
                     await session.scalars(
                         text(
                             "SELECT args->>'feed_id' FROM procrastinate_jobs "
-                            "WHERE task_name = 'collect_feed' AND status IN ('todo', 'doing')"
+                            "WHERE task_name IN ('collect_feed', 'reextract_feed') "
+                            "AND status IN ('todo', 'doing')"
                         )
                     )
                 ).all()
@@ -302,11 +316,10 @@ class IngestView(BaseView):
         # Сообщение показываем, пока сбор ещё в очереди; после него результат виден в таблице.
         if msg and fid in by_id and by_id[fid]["pending"]:
             name = by_id[fid]["name"]
-            message = (
-                f"Сбор «{name}» поставлен в очередь."
-                if msg == "queued"
-                else f"Сбор «{name}» уже в очереди."
-            )
+            message = {
+                "queued": f"Сбор «{name}» поставлен в очередь.",
+                "reextract": f"Переизвлечение «{name}» поставлено в очередь.",
+            }.get(msg, f"Задача для «{name}» уже в очереди.")
         return await self.templates.TemplateResponse(
             request,
             "ingest.html",

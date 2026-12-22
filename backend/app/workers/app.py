@@ -61,6 +61,28 @@ async def collect_feed_task(feed_id: str, trigger: str = "manual") -> dict:
         }
 
 
+@queue.task(name="reextract_feed")
+async def reextract_feed_task(feed_id: str) -> dict:
+    """Переизвлечь тексты ленты из сохранённого HTML (после изменения правил)."""
+    from app.db.session import SessionLocal
+    from app.ingest.collect import reextract_feed
+
+    async with SessionLocal() as session:
+        return await reextract_feed(session, uuid.UUID(feed_id))
+
+
+async def enqueue_reextract(feed_id: uuid.UUID) -> bool:
+    key = f"feed:{feed_id}"
+    await queue.connector.open_async()
+    try:
+        await reextract_feed_task.configure(lock=key, queueing_lock=key + ":reextract").defer_async(
+            feed_id=str(feed_id)
+        )
+    except AlreadyEnqueued:
+        return False
+    return True
+
+
 async def enqueue_collect(feed_id: uuid.UUID, trigger: str = "manual") -> bool:
     """Поставить сбор ленты в очередь. False — сбор этой ленты уже ждёт в очереди."""
     key = f"feed:{feed_id}"

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 import trafilatura
+from lxml import etree, html
 
 from app.ingest.urls import parse_datetime
 
@@ -25,7 +26,23 @@ class Extracted:
         return hashlib.sha256(self.text.encode()).hexdigest()
 
 
+def remove_classes(page: str, classes: list[str]) -> str:
+    """Вырезать из страницы элементы с указанными классами (сноски, всплывающие пояснения)."""
+    if not classes:
+        return page
+    try:
+        tree = html.fromstring(page)
+    except (etree.ParserError, ValueError):
+        return page
+    for cls in classes:
+        xpath = f"//*[contains(concat(' ', normalize-space(@class), ' '), ' {cls} ')]"
+        for el in tree.xpath(xpath):
+            el.drop_tree()  # хвостовой текст элемента сохраняется
+    return html.tostring(tree, encoding="unicode")
+
+
 def extract(page: str, url: str, config: dict) -> Extracted:
+    page = remove_classes(page, config.get("remove_classes", []))
     doc = trafilatura.bare_extraction(
         page, url=url, with_metadata=True, include_comments=False, favor_precision=True
     )

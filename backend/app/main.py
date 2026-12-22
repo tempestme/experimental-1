@@ -21,7 +21,13 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Если WORKER_IN_API — воркер фоновых задач работает внутри API."""
+    """При старте: синхронизировать правила лент из кода; если WORKER_IN_API — запустить воркер."""
+    try:
+        from app.seed import main as run_seed
+
+        await asyncio.to_thread(run_seed)
+    except Exception:  # без seed API всё равно должен подняться
+        logging.getLogger(__name__).exception("seed on startup failed")
     worker = None
     if get_settings().worker_in_api:
         await queue.connector.open_async()

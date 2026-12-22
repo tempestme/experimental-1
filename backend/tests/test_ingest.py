@@ -255,3 +255,40 @@ async def test_links_over_per_run_limit_are_fetched_by_next_runs(db, raw_dir, mo
     loaded = [(await collect("vedomosti", FakeWeb(dict(routes)))).fetched_ok for _ in range(3)]
     assert loaded == [2, 2, 1]
     assert {a.status for a in (await articles("vedomosti")).values()} == {"extracted"}
+
+
+def test_doxa_tooltips_do_not_glue_into_text():
+    """DOXA 21.12: пояснение к термину склеивалось с текстом: «госизмене»«Госизмена» — статья…"""
+    config = next(o for o in OUTLETS if o["slug"] == "doxa")["feeds"][0]["config"]
+    data = extract(page("doxa-notes"), "https://doxa.team/news/x", config)
+    assert "»«" not in data.text
+    assert "статья 275 УК РФ" not in data.text
+    assert "по делам о «госизмене», " in data.text  # сам термин на месте, текст после него — тоже
+    assert len(data.text) > 2000
+
+
+async def test_reextract_applies_new_rules_from_saved_html(db, raw_dir):
+    """Собрали со старыми правилами → правила поменялись → переизвлекли без загрузки с сайта."""
+    from app.ingest.collect import reextract_feed
+
+    seed(db)
+    feed = db.scalar(select(Feed).join(Outlet).where(Outlet.slug == "doxa"))
+    rules = dict(feed.config)
+    feed.config = {k: v for k, v in rules.items() if k != "remove_classes"}  # «старые» правила
+    db.commit()
+    url = "https://doxa.team/news/2026-12-21-gosizmena"
+    web = FakeWeb(
+        {
+            "https://doxa.team/news": (200, '<a href="/news/2026-12-21-gosizmena">x</a>'),
+            url: (200, page("doxa-notes")),
+        }
+    )
+    await collect("doxa", web)
+    assert "»«" in (await articles("doxa"))[url].full_text  # склейка есть
+
+    feed.config = rules
+    db.commit()
+    async with SessionLocal() as s:
+        assert await reextract_feed(s, feed.id) == {"updated": 1, "skipped": 0, "no_html": 0}
+    a = (await articles("doxa"))[url]
+    assert "»«" not in a.full_text and "»«" not in a.excerpt

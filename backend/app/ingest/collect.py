@@ -195,3 +195,42 @@ async def _fetch_article(
     article.content_hash = data.content_hash
     article.status, article.last_error = "extracted", None
     run.fetched_ok += 1
+
+
+async def reextract_feed(session: AsyncSession, feed_id: uuid.UUID) -> dict[str, int]:
+    """Заново извлечь текст оригиналов ленты из сохранённого HTML, без загрузки с сайта.
+
+    Нужно после изменения правил ленты (например, вырезания сносок). Работает для оригиналов,
+    у которых сырой HTML ещё хранится (7 дней).
+    """
+    feed = await session.get(Feed, feed_id)
+    outlet = await session.get(Outlet, feed.outlet_id)
+    config = feed.config or {}
+    raw_dir = Path(get_settings().raw_dir)
+    result = {"updated": 0, "skipped": 0, "no_html": 0}
+    rows = await session.scalars(
+        select(Article).where(
+            Article.feed_id == feed.id, Article.status.in_(["extracted", "skipped"])
+        )
+    )
+    for article in rows.all():
+        path = raw_dir / outlet.slug / f"{article.id}.html.gz"
+        if not path.exists():
+            if article.status == "extracted":
+                result["no_html"] += 1
+            continue
+        if article.status == "skipped" and article.full_text is None and article.fetched_at is None:
+            continue  # пропущен до загрузки (по адресу или рубрике) — нечего переизвлекать
+        page = gzip.decompress(path.read_bytes()).decode()
+        data = await asyncio.to_thread(extract, page, article.url, config)
+        if reason := skip_after_extract(data.text, config):
+            article.status, article.skip_reason = "skipped", reason
+            result["skipped"] += 1
+            continue
+        article.full_text = data.text
+        article.excerpt = make_excerpt(article.title or "", data.text)
+        article.content_hash = data.content_hash
+        article.status, article.skip_reason = "extracted", None
+        result["updated"] += 1
+    await session.commit()
+    return result

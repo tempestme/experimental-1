@@ -84,6 +84,11 @@
                 <input type="hidden" name="feed_id" value="{{ f.id }}">
                 <button class="btn btn-sm btn-primary" type="submit" {% if f.pending or not f.outlet_active %}disabled{% endif %}>Собрать сейчас</button>
               </form>
+              <form method="post" action="{{ url_for('admin:view-ingest') }}/reextract" class="d-inline"
+                    title="Заново разобрать сохранённый HTML по текущим правилам ленты, без загрузки с сайта">
+                <input type="hidden" name="feed_id" value="{{ f.id }}">
+                <button class="btn btn-sm" type="submit" {% if f.pending %}disabled{% endif %}>Переизвлечь</button>
+              </form>
               <a href="{{ f.edit_url }}" class="btn btn-sm">Изменить</a>
             </td>
           </tr>
