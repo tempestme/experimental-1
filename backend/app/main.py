@@ -14,6 +14,7 @@ from app.admin import setup_admin
 from app.config import get_settings
 from app.db.session import engine, get_session
 from app.workers.app import queue
+from app.workers.supervisor import supervise
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -24,7 +25,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     worker = None
     if get_settings().worker_in_api:
         await queue.connector.open_async()
-        worker = asyncio.create_task(queue.run_worker_async(install_signal_handlers=False))
+        worker = asyncio.create_task(
+            supervise(lambda: queue.run_worker_async(install_signal_handlers=False))
+        )
     yield
     if worker:
         worker.cancel()
@@ -46,11 +49,19 @@ async def root() -> RedirectResponse:
 
 @app.get("/health")
 async def health(session: Session) -> JSONResponse:
-    """Жив ли сервис и доступна ли база с расширением pgvector."""
+    """Жив ли сервис, доступна ли база с pgvector и работает ли воркер фоновых задач."""
     try:
         has_vector = await session.scalar(
             text("select exists(select 1 from pg_extension where extname = 'vector')")
         )
+        workers = await session.scalar(
+            text(
+                "SELECT count(*) FROM procrastinate_workers "
+                "WHERE last_heartbeat > now() - interval '1 minute'"
+            )
+        )
     except Exception as exc:  # база недоступна
         return JSONResponse({"status": "error", "db": str(exc)[:200]}, status_code=503)
-    return JSONResponse({"status": "ok", "db": "ok", "pgvector": bool(has_vector)})
+    return JSONResponse(
+        {"status": "ok", "db": "ok", "pgvector": bool(has_vector), "worker": bool(workers)}
+    )

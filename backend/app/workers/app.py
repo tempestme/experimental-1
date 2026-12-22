@@ -26,6 +26,24 @@ async def heartbeat(timestamp: int) -> None:
     logger.info("worker heartbeat %s", timestamp)
 
 
+@queue.periodic(cron="*/5 * * * *")
+@queue.task(name="retry_stalled_jobs", queueing_lock="retry_stalled_jobs")
+async def retry_stalled_jobs(timestamp: int) -> int:
+    """Вернуть в очередь задачи, зависшие в статусе «выполняется».
+
+    Так бывает, если воркер умер посреди задачи (сон ноутбука, обрыв сети): задача остаётся
+    «doing», и лента навсегда заблокирована. Зависшей считаем задачу, у воркера которой
+    нет признаков жизни больше 5 минут.
+    """
+    stalled = await queue.job_manager.get_stalled_jobs(seconds_since_heartbeat=300)
+    count = 0
+    for job in stalled:
+        logger.warning("retrying stalled job %s %s", job.id, job.task_name)
+        await queue.job_manager.retry_job(job)
+        count += 1
+    return count
+
+
 @queue.task(name="collect_feed")
 async def collect_feed_task(feed_id: str, trigger: str = "manual") -> dict:
     """Собрать одну ленту. Одновременно для одной ленты выполняется не больше одного сбора."""
