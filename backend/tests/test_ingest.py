@@ -241,3 +241,17 @@ def test_excerpt_is_cut_on_word_boundary():
     ex = make_excerpt("Заголовок", text)
     assert ex.startswith("Заголовок\n\n") and len(ex) <= 1200 and ex.endswith("…")
     assert make_excerpt("Т", "А\n\nБ\n\nВ\n\nГ") == "Т\n\nА\n\nБ\n\nВ"  # 3 абзаца
+
+
+async def test_links_over_per_run_limit_are_fetched_by_next_runs(db, raw_dir, monkeypatch):
+    """Ведомости 22.12: 200 ссылок, лимит 60 — остальные 140 должны догрузиться, а не застрять."""
+    seed(db)
+    monkeypatch.setattr(get_settings(), "ingest_max_per_run", 2)
+    base = "https://www.vedomosti.ru"
+    urls = [f"{base}/politics/news/2026/12/22/{i}" for i in range(5)]
+    feed = rss([(u, f"Заметка {i}", "Политика") for i, u in enumerate(urls)])
+    routes = {f"{base}/rss/news": (200, feed)} | {u: (200, page("vedomosti")) for u in urls}
+
+    loaded = [(await collect("vedomosti", FakeWeb(dict(routes)))).fetched_ok for _ in range(3)]
+    assert loaded == [2, 2, 1]
+    assert {a.status for a in (await articles("vedomosti")).values()} == {"extracted"}

@@ -106,8 +106,12 @@ async def _collect(
             await session.scalars(select(Article).where(Article.canonical_url.in_(unique)))
         ).all()
     }
+    # Догружаем найденные, но не загруженные из-за лимита на сбор, и ошибки (до 3 попыток).
     retry = [
-        a for a in known.values() if a.status == "failed" and a.fetch_attempts < MAX_FETCH_ATTEMPTS
+        a
+        for a in known.values()
+        if a.status == "discovered"
+        or (a.status == "failed" and a.fetch_attempts < MAX_FETCH_ATTEMPTS)
     ]
     new_links = [link for key, link in unique.items() if key not in known]
     run.links_new = len(new_links)
