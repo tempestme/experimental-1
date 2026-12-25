@@ -105,3 +105,34 @@ async def test_collect_button_enqueues_one_job_per_feed(db):
         )
     ).all()
     assert jobs == [(str(feed.id), "todo")]
+
+
+async def test_article_list_shows_excerpt_and_details_page_shows_text(db):
+    from app.db.models import Article, Outlet
+
+    seed(db)
+    outlet = db.query(Outlet).filter_by(slug="meduza").one()
+    art = Article(
+        outlet_id=outlet.id,
+        url="https://meduza.io/news/2026/12/25/x",
+        canonical_url="https://meduza.io/news/2026/12/25/x",
+        title="Заголовок материала",
+        excerpt="Заголовок материала\n\nПервый абзац про событие.",
+        full_text="Первый абзац про событие.\n\nВторой абзац с подробностями.",
+        status="extracted",
+        fetch_attempts=1,
+    )
+    db.add(art)
+    db.commit()
+    async with client() as c:
+        await login(c)
+        listing = (await c.get("/admin/article/list")).text
+        assert "Первый абзац про событие." in listing  # лид в списке под заголовком
+        assert f'href="details/{art.id}"' in listing  # заголовок ведёт на карточку
+        page = await c.get(f"/admin/article/details/{art.id}")
+        assert page.status_code == 200
+        html = page.text
+        assert "<p>Второй абзац с подробностями.</p>" in html  # абзацы полного текста
+        assert "Медуза" in html and "Открыть на сайте издания" in html
+        filtered = await c.get(f"/admin/article/list?outlet_id={outlet.id}&status=extracted")
+        assert filtered.status_code == 200 and "Заголовок материала" in filtered.text

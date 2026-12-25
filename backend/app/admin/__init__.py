@@ -9,8 +9,10 @@ import uuid
 from pathlib import Path
 
 from fastapi import FastAPI
+from markupsafe import Markup
 from sqladmin import Admin, BaseView, ModelView, expose
 from sqladmin.authentication import AuthenticationBackend
+from sqladmin.filters import ForeignKeyFilter, StaticValuesFilter
 from sqladmin.i18n import I18nConfig
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
@@ -146,28 +148,82 @@ class FeedAdmin(ModelView, model=Feed):
     can_delete = False
 
 
+def _article_title_link(m: Article, _a) -> Markup:
+    """Заголовок-ссылка на карточку и под ним начало лида (или причина пропуска/ошибки)."""
+    title = m.title or m.canonical_url
+    lead = (m.excerpt or "").removeprefix(m.title or "").strip()
+    note = _short(lead or m.skip_reason or m.last_error, 220)
+    return Markup(
+        '<div style="white-space:normal;min-width:18rem;max-width:40rem">'
+        '<a href="details/{}" class="fw-bold">{}</a>'
+        '<div class="text-secondary small mt-1">{}</div></div>'
+    ).format(m.id, title, note)
+
+
+def _short(text: str | None, limit: int) -> str:
+    if not text:
+        return "—"
+    flat = " ".join(text.split())
+    return flat if len(flat) <= limit else flat[:limit].rsplit(" ", 1)[0] + "…"
+
+
 class ArticleAdmin(ModelView, model=Article):
     name = "Оригинал"
     name_plural = "Оригиналы"
     icon = "fa-solid fa-file-lines"
     can_create = can_edit = can_delete = False
-    column_list = [Article.title, Article.outlet, Article.published_at, Article.status]
-    column_details_exclude_list = [Article.feed_id, Article.outlet_id]
+    details_template = "article_details.html"
+    page_size = 25
+    column_list = [
+        Article.title,
+        Article.outlet,
+        Article.published_at,
+        Article.status,
+    ]
+    # Связи в списке — чтобы шаблон карточки мог показать издание и ленту.
+    column_details_list = [
+        Article.title,
+        Article.outlet,
+        Article.feed,
+        Article.url,
+        Article.published_at,
+        Article.author,
+        Article.status,
+        Article.skip_reason,
+        Article.last_error,
+        Article.fetch_attempts,
+        Article.excerpt,
+        Article.full_text,
+        Article.discovered_at,
+        Article.fetched_at,
+        Article.canonical_url,
+        Article.content_hash,
+    ]
     column_labels = {
-        Article.title: "Заголовок",
+        Article.title: "Заголовок и лид",
+        Article.excerpt: "Лид",
         Article.outlet: "Издание",
+        Article.feed: "Лента",
         Article.published_at: "Опубликован",
         Article.status: "Статус",
         Article.full_text: "Полный текст",
-        Article.excerpt: "Лид",
         Article.url: "Ссылка",
+        Article.author: "Автор",
     }
     column_formatters = {
+        Article.title: _article_title_link,
         Article.status: lambda m, a: STATUS_LABELS.get(m.status, m.status),
-        Article.published_at: lambda m, a: _fmt_dt(m, "published_at"),
+        Article.published_at: lambda m, a: (
+            m.published_at.strftime("%d.%m %H:%M") if m.published_at else "—"
+        ),
     }
-    column_searchable_list = [Article.title]
-    column_default_sort = [(Article.discovered_at, True)]
+    column_searchable_list = [Article.title, Article.full_text]
+    column_sortable_list = [Article.published_at, Article.discovered_at, Article.title]
+    column_default_sort = [(Article.published_at, True)]
+    column_filters = [
+        ForeignKeyFilter(Article.outlet_id, Outlet.name, foreign_model=Outlet, title="Издание"),
+        StaticValuesFilter(Article.status, list(STATUS_LABELS.items()), title="Статус"),
+    ]
 
 
 class FeedRunAdmin(ModelView, model=FeedRun):

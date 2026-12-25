@@ -1,0 +1,68 @@
+{% extends "sqladmin/layout.html" %}
+{% set a = model %}
+{% set status_labels = {"discovered": "Найден", "fetched": "Загружен", "extracted": "Извлечён", "failed": "Ошибка", "skipped": "Пропущен"} %}
+{% block content %}
+<div class="col-12 mb-3">
+  <a href="{{ url_for('admin:list', identity=model_view.identity) }}" class="btn btn-sm">← Все оригиналы</a>
+</div>
+
+<div class="col-12 col-xl-8 mb-3">
+  <div class="card">
+    <div class="card-body">
+      <div class="text-secondary mb-2">
+        {{ a.outlet.name if a.outlet else "—" }}
+        · {% if a.published_at %}{{ a.published_at.strftime("%d.%m.%Y %H:%M") }} UTC{% else %}дата неизвестна{% endif %}
+        {% if a.author %}· {{ a.author }}{% endif %}
+      </div>
+      <h2 class="mb-3" style="line-height:1.3">{{ a.title or "Без заголовка" }}</h2>
+      <a href="{{ a.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary mb-3">Открыть на сайте издания ↗</a>
+
+      {% if a.status == "skipped" %}
+      <div class="alert alert-secondary">Пропущен: {{ a.skip_reason }}</div>
+      {% elif a.status == "failed" %}
+      <div class="alert alert-danger">Ошибка загрузки (попыток: {{ a.fetch_attempts }}): {{ a.last_error }}</div>
+      {% endif %}
+
+      {% if a.full_text %}
+      <h4 class="text-secondary text-uppercase small mt-2">Полный текст · {{ a.full_text|length }} символов</h4>
+      <div style="font-size:1.05rem; line-height:1.6; max-width:46rem">
+        {% for p in a.full_text.split("\n\n") if p.strip() %}
+        <p>{{ p }}</p>
+        {% endfor %}
+      </div>
+      {% elif a.status not in ("skipped", "failed") %}
+      <p class="text-secondary">Текст ещё не загружен.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="col-12 col-xl-4">
+  <div class="w-100">
+  <div class="card mb-3">
+    <div class="card-header"><h3 class="card-title">Лид</h3></div>
+    <div class="card-body">
+      <p class="text-secondary small">Заголовок и первые абзацы. По этому тексту система будет сравнивать материалы и собирать сюжеты.</p>
+      {% if a.excerpt %}
+        {% for p in a.excerpt.split("\n\n") %}<p>{{ p }}</p>{% endfor %}
+        <div class="text-secondary small">{{ a.excerpt|length }} символов</div>
+      {% else %}—{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Служебное</h3></div>
+    <div class="card-body small">
+      <dl class="row mb-0">
+        <dt class="col-4">Статус</dt><dd class="col-8">{{ status_labels.get(a.status, a.status) }}</dd>
+        <dt class="col-4">Лента</dt><dd class="col-8">{{ a.feed.name if a.feed else "—" }}</dd>
+        <dt class="col-4">Найден</dt><dd class="col-8">{{ a.discovered_at.strftime("%d.%m.%Y %H:%M") if a.discovered_at else "—" }}</dd>
+        <dt class="col-4">Загружен</dt><dd class="col-8">{{ a.fetched_at.strftime("%d.%m.%Y %H:%M") if a.fetched_at else "—" }}</dd>
+        <dt class="col-4">Попыток</dt><dd class="col-8">{{ a.fetch_attempts }}</dd>
+        <dt class="col-4">Ссылка</dt><dd class="col-8 text-break">{{ a.canonical_url }}</dd>
+        <dt class="col-4">Хэш текста</dt><dd class="col-8 text-break"><code>{{ (a.content_hash or "—")[:16] }}</code></dd>
+      </dl>
+    </div>
+  </div>
+  </div>
+</div>
+{% endblock %}
